@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "scan_id": "scan-c6feccc4",
-  "scanned_at": "2026-11-10T12:14:59Z",
+  "scan_id": "scan-412931c2",
+  "scanned_at": "2026-11-10T15:07:11Z",
   "scanner_version": "0.1.0",
   "certificates": [
     {
-      "cert_id": "c85394b928716fa26ed101cc97faaafa7771fad82e2b78f7c8580dfaf1c32b7c",
+      "cert_id": "1b40992d24d02b6d1133922639769065766bc5717f4c11c4d8e1c39b1d6acb88",
       "subject": {
         "common_name": "expired.argus.local",
         "rfc4514": "CN=expired.argus.local"
@@ -14,9 +14,9 @@
         "common_name": "ARGUS Demo CA",
         "rfc4514": "CN=ARGUS Demo CA"
       },
-      "serial_number": "564B7A403D6767DB2E0F1DEAE4E7FCFF6D716382",
-      "not_before": "2025-10-06T12:12:59Z",
-      "not_after": "2026-10-11T12:12:59Z",
+      "serial_number": "3F8D8CB2ADE5BB5A899E3AC50AFB058B96254221",
+      "not_before": "2025-10-06T14:36:45Z",
+      "not_after": "2026-10-11T14:36:45Z",
       "san": {
         "dns_names": [
           "expired.argus.local"
@@ -39,7 +39,7 @@
       }
     },
     {
-      "cert_id": "4a406280c62743a656b8cd5a0f70c5ba22bab27929e1e07bfaa570fc0e08f476",
+      "cert_id": "80e21a0fbd85a08b35838f817c3d9a08eb0101d19eba6df782d1edbf65516bfe",
       "subject": {
         "common_name": "expiring.argus.local",
         "rfc4514": "CN=expiring.argus.local"
@@ -48,9 +48,9 @@
         "common_name": "ARGUS Demo CA",
         "rfc4514": "CN=ARGUS Demo CA"
       },
-      "serial_number": "E81427A259814E5A78D6CE5A53E88D1F08144DF",
-      "not_before": "2025-11-15T12:12:59Z",
-      "not_after": "2026-11-15T12:12:59Z",
+      "serial_number": "2F25F36DA39CF53F4745C9DB892654557309F6DF",
+      "not_before": "2025-11-15T14:36:45Z",
+      "not_after": "2026-11-15T14:36:45Z",
       "san": {
         "dns_names": [
           "expiring.argus.local"
@@ -73,7 +73,7 @@
       }
     },
     {
-      "cert_id": "978664f6377fd01f1a985b5b54034ed7692c868fa9dbce1f3ca7a94de10ab668",
+      "cert_id": "26f1d8c2a0d6db2ed487b43a869164e8cacdbccb98ec22db6d0642f082bf661b",
       "subject": {
         "common_name": "good.argus.local",
         "rfc4514": "CN=good.argus.local"
@@ -82,9 +82,9 @@
         "common_name": "ARGUS Demo CA",
         "rfc4514": "CN=ARGUS Demo CA"
       },
-      "serial_number": "3F97922BBC95538F138E4FD6AF227C8C0B244136",
-      "not_before": "2026-10-11T12:12:59Z",
-      "not_after": "2027-11-10T12:12:59Z",
+      "serial_number": "2F6B7152A92043753FAD4292408D5789F8E4BF99",
+      "not_before": "2026-10-11T14:36:45Z",
+      "not_after": "2027-11-10T14:36:45Z",
       "san": {
         "dns_names": [
           "good.argus.local"
@@ -107,7 +107,7 @@
       }
     },
     {
-      "cert_id": "e91fe9e9735ff876b046d0dbcac23e6e5f902a51a69e53ce9f62e016851019d7",
+      "cert_id": "58e4942aa69af68e1802f59e84ee771ee90b1967c5b428429a5a7f8cd8e5f15f",
       "subject": {
         "common_name": "longlived.argus.local",
         "rfc4514": "CN=longlived.argus.local"
@@ -116,9 +116,9 @@
         "common_name": "ARGUS Demo CA",
         "rfc4514": "CN=ARGUS Demo CA"
       },
-      "serial_number": "6425A78025AB3B7E806BEB0C67358144DC97A28A",
-      "not_before": "2026-10-11T12:12:59Z",
-      "not_after": "2029-11-09T12:12:59Z",
+      "serial_number": "39AFCAF9E2B08918A787FC2481700C253F443874",
+      "not_before": "2026-10-11T14:36:45Z",
+      "not_after": "2029-11-09T14:36:45Z",
       "san": {
         "dns_names": [
           "longlived.argus.local"
@@ -141,7 +141,7 @@
       }
     },
     {
-      "cert_id": "0c4173a054d4e4bbb69a765672540425cf521056d4b8a94d8cb4550d4ecaafe8",
+      "cert_id": "811d63d5fca10f103f7dfe650028d54b5cb9bed93bf09ca1b88fe7fefb79f879",
       "subject": {
         "common_name": "selfsigned.argus.local",
         "rfc4514": "CN=selfsigned.argus.local"
@@ -150,9 +150,9 @@
         "common_name": "selfsigned.argus.local",
         "rfc4514": "CN=selfsigned.argus.local"
       },
-      "serial_number": "1C106E5A9FDC32651C2305E114E1F5175156F2E2",
-      "not_before": "2026-10-11T12:12:59Z",
-      "not_after": "2027-11-10T12:12:59Z",
+      "serial_number": "1E1CDF2EBA20B0B8BC26F980F459E32191456894",
+      "not_before": "2026-10-11T14:36:45Z",
+      "not_after": "2027-11-10T14:36:45Z",
       "san": {
         "dns_names": [
           "selfsigned.argus.local"
@@ -175,7 +175,7 @@
       }
     },
     {
-      "cert_id": "aeeae34a80ec419b144f5ac2d7dbb413abfebe7dd48133cd930a3ab1dc8b9440",
+      "cert_id": "60d38a3cccac64f83de0d648b6aa6b035ee9ce51784e4473a4b015e2f933de63",
       "subject": {
         "common_name": "weak.argus.local",
         "rfc4514": "CN=weak.argus.local"
@@ -184,9 +184,9 @@
         "common_name": "ARGUS Demo CA",
         "rfc4514": "CN=ARGUS Demo CA"
       },
-      "serial_number": "3FE05CA4DB1A8BEA655E9E9535AB3FB674641154",
-      "not_before": "2026-10-11T12:12:59Z",
-      "not_after": "2027-11-10T12:12:59Z",
+      "serial_number": "2F724CD7E9A35EF410DC67BFE1A96105D44D6E31",
+      "not_before": "2026-10-11T14:36:45Z",
+      "not_after": "2027-11-10T14:36:45Z",
       "san": {
         "dns_names": [
           "weak.argus.local"
@@ -209,5 +209,10 @@
       }
     }
   ],
-  "errors": []
+  "errors": [
+    {
+      "source": "localhost:8443",
+      "error": "ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it"
+    }
+  ]
 }
