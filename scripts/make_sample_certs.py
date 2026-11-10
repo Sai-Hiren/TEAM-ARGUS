@@ -76,3 +76,13 @@ save(build_cert("expiring.argus.local", make_key(2048), "ARGUS Demo CA", ca_key,
 # Certificate 7: valid for 3 years (too long)
 save(build_cert("longlived.argus.local", make_key(2048), "ARGUS Demo CA", ca_key,
                 NOW - 30 * DAY, NOW + 1095 * DAY, hashes.SHA256()), OUT / "longlived.pem")
+# Dev server certificate (we also save its key, so a test server can use it)
+(OUT / "dev").mkdir(exist_ok=True)
+(OUT / "private").mkdir(exist_ok=True)
+dev_key = make_key(2048)
+save(build_cert("dev.argus.local", dev_key, "ARGUS Demo CA", ca_key,
+                NOW - 30 * DAY, NOW + 365 * DAY, hashes.SHA256()), OUT / "dev" / "dev.pem")
+(OUT / "private" / "dev.key").write_bytes(dev_key.private_bytes(
+    serialization.Encoding.PEM,
+    serialization.PrivateFormat.TraditionalOpenSSL,
+    serialization.NoEncryption()))
