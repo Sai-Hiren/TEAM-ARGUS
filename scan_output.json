@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "scan_id": "scan-29ea9163",
+  "scanned_at": "2026-11-10T11:30:03Z",
+  "scanner_version": "0.1.0",
+  "certificates": [
+    {
+      "cert_id": "eee05bd337587715a545f545bfee4fdc1fcef48738514e2108fa60c23ede4b2e",
+      "subject": {
+        "common_name": "expired.argus.local",
+        "rfc4514": "CN=expired.argus.local"
+      },
+      "issuer": {
+        "common_name": "ARGUS Demo CA",
+        "rfc4514": "CN=ARGUS Demo CA"
+      },
+      "serial_number": "4E838CA97401BACCB9AC5EC13C3E1F1D056BC75D",
+      "not_before": "2025-10-06T10:23:45Z",
+      "not_after": "2026-10-11T10:23:45Z",
+      "san": {
+        "dns_names": [
+          "expired.argus.local"
+        ],
+        "ip_addresses": []
+      },
+      "public_key": {
+        "type": "RSA",
+        "size_bits": 2048,
+        "curve": null
+      },
+      "signature_algorithm": {
+        "name": "sha256WithRSAEncryption",
+        "hash": "sha256"
+      },
+      "is_self_signed": false,
+      "source": {
+        "type": "file",
+        "path": "sample_certs/expired.pem"
+      }
+    },
+    {
+      "cert_id": "fca1fd619ee4b9c27b80e2e4ae27dfd75690bdb864319296fb791c057345e4cf",
+      "subject": {
+        "common_name": "good.argus.local",
+        "rfc4514": "CN=good.argus.local"
+      },
+      "issuer": {
+        "common_name": "ARGUS Demo CA",
+        "rfc4514": "CN=ARGUS Demo CA"
+      },
+      "serial_number": "317EA82AC6B8B32C86482AAC24AF1A1F188DED29",
+      "not_before": "2026-10-11T10:23:45Z",
+      "not_after": "2027-11-10T10:23:45Z",
+      "san": {
+        "dns_names": [
+          "good.argus.local"
+        ],
+        "ip_addresses": []
+      },
+      "public_key": {
+        "type": "RSA",
+        "size_bits": 2048,
+        "curve": null
+      },
+      "signature_algorithm": {
+        "name": "sha256WithRSAEncryption",
+        "hash": "sha256"
+      },
+      "is_self_signed": false,
+      "source": {
+        "type": "file",
+        "path": "sample_certs/good.pem"
+      }
+    }
+  ],
+  "errors": []
+}
