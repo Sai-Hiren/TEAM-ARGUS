@@ -58,3 +58,21 @@ save(build_cert("good.argus.local", make_key(2048), "ARGUS Demo CA", ca_key,
 # Certificate 2: an expired one
 save(build_cert("expired.argus.local", make_key(2048), "ARGUS Demo CA", ca_key,
                 NOW - 400 * DAY, NOW - 30 * DAY, hashes.SHA256()), OUT / "expired.pem")
+# Certificate 3: weak 1024-bit key
+save(build_cert("weak.argus.local", make_key(1024), "ARGUS Demo CA", ca_key,
+                NOW - 30 * DAY, NOW + 365 * DAY, hashes.SHA256()), OUT / "weak.pem")
+
+# Certificate 4 (SHA-1) is made by Raj with OpenSSL, because Python refuses to sign with SHA-1
+
+# Certificate 5: self-signed (signs itself, not the CA)
+self_key = make_key(2048)
+save(build_cert("selfsigned.argus.local", self_key, "selfsigned.argus.local", self_key,
+                NOW - 30 * DAY, NOW + 365 * DAY, hashes.SHA256()), OUT / "selfsigned.pem")
+
+# Certificate 6: expires in 5 days
+save(build_cert("expiring.argus.local", make_key(2048), "ARGUS Demo CA", ca_key,
+                NOW - 360 * DAY, NOW + 5 * DAY, hashes.SHA256()), OUT / "expiring.pem")
+
+# Certificate 7: valid for 3 years (too long)
+save(build_cert("longlived.argus.local", make_key(2048), "ARGUS Demo CA", ca_key,
+                NOW - 30 * DAY, NOW + 1095 * DAY, hashes.SHA256()), OUT / "longlived.pem")
