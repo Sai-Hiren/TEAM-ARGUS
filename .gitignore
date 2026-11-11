@@ -5,3 +5,8 @@ __pycache__/
 .env
 *.key
 *.db
+sandbox/estate/private/
+sandbox/step-ca/secrets/
+sandbox/step-ca/db/
+sandbox/state/
+sandbox/public_web_root/
