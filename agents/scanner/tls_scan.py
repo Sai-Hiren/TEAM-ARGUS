@@ -12,6 +12,9 @@ def scan_tls(host, port, timeout=5):
     context = ssl.create_default_context()
     context.check_hostname = False
     context.verify_mode = ssl.CERT_NONE
+    # Lets us read old SHA-1 certificates (port 8449). Safe here because
+    # we only inspect allowlisted sandbox servers.
+    context.set_ciphers("DEFAULT:@SECLEVEL=0")
 
     with socket.create_connection((host, port), timeout=timeout) as sock:
         with context.wrap_socket(sock, server_hostname=host) as tls:
@@ -24,9 +27,10 @@ def scan_tls(host, port, timeout=5):
 
 
 if __name__ == "__main__":
-    for host, port in [("google.com", 443), ("localhost", 8443)]:
+    for port in range(8441, 8451):
         try:
-            scan_tls(host, port)
-            print(host, port, "-> got a certificate")
+            c = scan_tls("127.0.0.1", port)
+            print(port, "|", c["subject"]["common_name"], "|",
+                  c["signature_algorithm"]["name"], "|", c["cert_id"][:12])
         except Exception as problem:
-            print(host, port, "->", type(problem).__name__, ":", problem)
+            print(port, "->", type(problem).__name__, ":", problem)

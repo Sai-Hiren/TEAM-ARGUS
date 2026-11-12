@@ -1,5 +1,7 @@
 import hashlib
 import json
+import os
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -7,6 +9,12 @@ from pathlib import Path
 SANDBOX = Path("sandbox")
 AUDIT_FILE = "audit_log.json"
 GENESIS = "0" * 64
+
+# The only actions the Responder is allowed to run.
+ALLOWED_ACTIONS = {
+    "revoke_certificate", "issue_certificate", "deploy_certificate",
+    "reload_server", "check_certificate_status", "notify_owner",
+}
 
 
 def now_iso():
@@ -60,14 +68,46 @@ def find_target(name, sandbox=SANDBOX):
     raise ValueError(f"Unknown target '{name}'. Refusing to act.")
 
 
+def action_mode():
+    # "mock" = pretend (default). "sandbox" = run Raj's real scripts.
+    mode = os.environ.get("ARGUS_ACTION_MODE", "mock").strip().lower()
+    if mode not in ("mock", "sandbox"):
+        raise ValueError(f"ARGUS_ACTION_MODE must be mock or sandbox, not '{mode}'")
+    return mode
+
+
+def _cli_args(name, args):
+    out = ["--target", args["target"]]
+    if name == "revoke_certificate":
+        out += ["--reason", "keyCompromise"]
+    if name == "notify_owner":
+        out += ["--severity", "critical",
+                "--subject", "Certificate replaced: " + args["target"],
+                "--message", "Key compromise suspected. The old certificate was "
+                             "revoked and a new one is now live. No action needed."]
+    return out
+
+
 def run_action(name, args):
-    # STAND-IN for Raj's scripts. Replace this body later with a call
-    # to sandbox/actions/<name>.py that reads its one JSON output line.
-    result = {"ok": True, "action": name, "mock": True}
-    result.update(args)
-    if name == "check_certificate_status":
-        result["status"] = "good"
-    return result
+    if name not in ALLOWED_ACTIONS:
+        return {"ok": False, "detail": f"refused: '{name}' is not an allowed action"}
+
+    if action_mode() == "mock":
+        result = {"ok": True, "action": name, "mock": True}
+        result.update(args)
+        if name == "check_certificate_status":
+            result["status"] = "good"
+        return result
+
+    script = SANDBOX / "actions" / (name + ".py")
+    try:
+        r = subprocess.run(
+            [sys.executable, str(script), *_cli_args(name, args)],
+            capture_output=True, text=True, timeout=60,
+        )
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError, subprocess.TimeoutExpired, OSError):
+        return {"ok": False, "action": name, "detail": "no valid result from the action script"}
 
 
 def build_plan(target):
