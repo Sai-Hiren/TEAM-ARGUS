@@ -1,6 +1,8 @@
 import json
 from datetime import datetime, timezone
 
+TRUSTED_ISSUERS = {"ARGUS Demo Intermediate CA"}
+
 
 def parse_time(text):
     return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
@@ -17,6 +19,17 @@ def make_finding(cert, check_id, severity, title, evidence):
         "title": title,
         "evidence": evidence,
     }
+
+
+def name_matches(pattern, host):
+    pattern = pattern.lower()
+    host = host.lower()
+    if pattern.startswith("*."):
+        if "." not in host:
+            return False
+        first, tail = host.split(".", 1)
+        return first != "" and tail == pattern[2:]
+    return pattern == host
 
 
 def check_expired(cert, now):
@@ -97,6 +110,49 @@ def check_long_validity(cert, now):
     return None
 
 
+def check_hostname_mismatch(cert, now):
+    names = cert["san"]["dns_names"]
+    bad = []
+    for dep in cert.get("deployments", []):
+        host = dep["expected_hostname"]
+        if not any(name_matches(n, host) for n in names):
+            bad.append({"target": dep["target"], "expected_hostname": host})
+    if bad:
+        return make_finding(
+            cert, "HOSTNAME_MISMATCH", "high",
+            "Certificate names do not include the hostname it is deployed for",
+            {"certificate_names": names, "mismatches": bad},
+        )
+    return None
+
+
+def check_wildcard_misuse(cert, now):
+    names = cert["san"]["dns_names"]
+    if not any(n.startswith("*.") for n in names):
+        return None
+    services = sorted({d["service"] for d in cert.get("deployments", [])})
+    if len(services) >= 2:
+        return make_finding(
+            cert, "WILDCARD_MISUSE", "medium",
+            f"Wildcard certificate is shared by {len(services)} different services",
+            {"certificate_names": names, "services": services},
+        )
+    return None
+
+
+def check_untrusted_issuer(cert, now):
+    if cert.get("is_self_signed"):
+        return None
+    issuer = cert["issuer"]["common_name"]
+    if issuer not in TRUSTED_ISSUERS:
+        return make_finding(
+            cert, "UNTRUSTED_ISSUER", "high",
+            f"Issuer '{issuer}' is not a trusted CA",
+            {"issuer": issuer, "trusted_issuers": sorted(TRUSTED_ISSUERS)},
+        )
+    return None
+
+
 ALL_CHECKS = [
     check_expired,
     check_expiring_soon,
@@ -104,6 +160,9 @@ ALL_CHECKS = [
     check_sha1_signature,
     check_self_signed,
     check_long_validity,
+    check_hostname_mismatch,
+    check_wildcard_misuse,
+    check_untrusted_issuer,
 ]
 
 
