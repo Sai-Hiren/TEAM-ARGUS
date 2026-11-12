@@ -1,0 +1,147 @@
+import sys
+from datetime import datetime, timezone
+from typing import TypedDict
+
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import interrupt, Command
+
+from agents.scanner.estate_scan import scan_estate
+from agents.analyst.runner import analyse, health_score
+from agents.responder.responder import AuditLog, find_target, build_plan, run_action
+
+
+class State(TypedDict, total=False):
+    incident_target: str
+    reason: str
+    certificates: list
+    finding_count: int
+    score: int
+    plan: list
+    approved: bool
+    success: bool
+    score_after: int
+
+
+def build_graph(audit):
+    def scan(state):
+        result = scan_estate()
+        certs = result["certificates"]
+        audit.add("scanner", "scan_completed", {"source": "sandbox/targets.json"},
+                  "Inventory of estate files", f"{len(certs)} certificates")
+        return {"certificates": certs}
+
+    def analyse_node(state):
+        certs = state["certificates"]
+        findings = analyse(certs, datetime.now(timezone.utc))
+        health = health_score(findings, len(certs))
+        audit.add("analyst", "analysis_completed", {"certificates": len(certs)},
+                  "Deterministic checks and health score",
+                  f"{len(findings)} findings, score {health['score']}")
+        return {"finding_count": len(findings), "score": health["score"]}
+
+    def after_analyse(state):
+        return "plan" if state.get("incident_target") else END
+
+    def plan_node(state):
+        name = state["incident_target"]
+        target = find_target(name)
+        audit.add("responder", "incident_detected",
+                  {"target": name, "reason": state["reason"]},
+                  "Incident reported for a known target", "accepted")
+        plan = [[a, args] for a, args in build_plan(target)]
+        audit.add("responder", "plan_created", {"steps": [p[0] for p in plan]},
+                  "Playbook REVOKE_AND_REISSUE", "6 steps planned")
+        audit.add("responder", "approval_requested", {"target": name},
+                  "Revoking a live certificate needs a human decision", "waiting")
+        return {"plan": plan}
+
+    def approval_node(state):
+        target = find_target(state["incident_target"])
+        answer = interrupt({
+            "service": target["service"],
+            "owner": target["owner"],
+            "criticality": target["criticality"],
+            "reason": state["reason"],
+            "plan": [p[0] for p in state["plan"]],
+        })
+        approved = str(answer).strip().lower() == "y"
+        audit.add("human", "approval_decision", {"target": state["incident_target"]},
+                  "Decision entered by the operator", "approved" if approved else "rejected")
+        return {"approved": approved}
+
+    def after_approval(state):
+        return "act" if state["approved"] else END
+
+    def act_node(state):
+        for action, args in state["plan"]:
+            result = run_action(action, args)
+            ok = bool(result.get("ok"))
+            audit.add("responder", action, args, "Playbook step", "ok" if ok else "FAILED")
+            if not ok:
+                audit.add("responder", "playbook_stopped", {"failed_step": action},
+                          "A step failed, stopping to stay safe", "stopped")
+                return {"success": False}
+        audit.add("responder", "playbook_completed",
+                  {"target": state["incident_target"]}, "All steps finished", "success")
+        return {"success": True}
+
+    def after_act(state):
+        return "verify" if state["success"] else END
+
+    def verify_node(state):
+        certs = scan_estate()["certificates"]
+        findings = analyse(certs, datetime.now(timezone.utc))
+        health = health_score(findings, len(certs))
+        audit.add("analyst", "verification_rescan", {"target": state["incident_target"]},
+                  "Re-scan after remediation", f"score {health['score']}")
+        return {"score_after": health["score"]}
+
+    g = StateGraph(State)
+    g.add_node("scan", scan)
+    g.add_node("analyse", analyse_node)
+    g.add_node("plan", plan_node)
+    g.add_node("approval", approval_node)
+    g.add_node("act", act_node)
+    g.add_node("verify", verify_node)
+    g.add_edge(START, "scan")
+    g.add_edge("scan", "analyse")
+    g.add_conditional_edges("analyse", after_analyse)
+    g.add_edge("plan", "approval")
+    g.add_conditional_edges("approval", after_approval)
+    g.add_conditional_edges("act", after_act)
+    g.add_edge("verify", END)
+    return g.compile(checkpointer=MemorySaver())
+
+
+if __name__ == "__main__":
+    target = sys.argv[1] if len(sys.argv) > 1 else "payments"
+    audit = AuditLog()
+    graph = build_graph(audit)
+    config = {"configurable": {"thread_id": "demo-1"}}
+    try:
+        out = graph.invoke(
+            {"incident_target": target, "reason": "Private key reported compromised"},
+            config)
+        if "__interrupt__" in out:
+            info = out["__interrupt__"][0].value
+            print()
+            print("=== APPROVAL NEEDED ===")
+            print("Service     :", info["service"])
+            print("Owner       :", info["owner"])
+            print("Criticality :", info["criticality"])
+            print("Reason      :", info["reason"])
+            print("Plan        :", " > ".join(info["plan"]))
+            answer = input("Approve? (y/n): ")
+            out = graph.invoke(Command(resume=answer), config)
+    except ValueError as e:
+        print("STOPPED:", e)
+        sys.exit(1)
+
+    audit.save()
+    valid, bad = audit.verify()
+    print()
+    print("Score before:", out.get("score"), "| after:", out.get("score_after"))
+    print("Playbook success:", out.get("success"))
+    print("Audit events:", len(audit.events))
+    print("Audit chain valid:", valid)
