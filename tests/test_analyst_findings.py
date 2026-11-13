@@ -13,13 +13,6 @@ SANDBOX = ROOT / "sandbox"
 with open(ROOT / "tests" / "fixtures" / "manifest.json", encoding="utf-8") as f:
     MANIFEST = json.load(f)
 
-CHAIN_GAP = pytest.mark.xfail(
-    reason="Analyst has no CHAIN_INCOMPLETE / CHAIN_MISORDERED check yet",
-    strict=False,
-)
-KNOWN_GAPS = {"CHAIN_INCOMPLETE", "CHAIN_MISORDERED"}
-
-
 def short(entry):
     return entry["file"].split("/")[-1]
 
@@ -27,8 +20,7 @@ def short(entry):
 def make_params():
     params = []
     for entry in MANIFEST:
-        marks = [CHAIN_GAP] if set(entry["expected_findings"]) & KNOWN_GAPS else []
-        params.append(pytest.param(entry, id=short(entry), marks=marks))
+        params.append(pytest.param(entry, id=short(entry)))
     return params
 
 
