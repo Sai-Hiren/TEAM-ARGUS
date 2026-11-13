@@ -17,9 +17,9 @@ max_penalty = number of certificates x 10
 
 The score is clamped between 0 and 100 and rounded to a whole number.
 
-Example (25 certificates, 15 findings):
-  2 critical (20) + 6 high (30) + 4 medium (8) + 3 low (3) = 61
-  score = 100 x (1 - 61/250) = 76
+Example (25 certificates, 17 findings):
+  2 critical (20) + 7 high (35) + 5 medium (10) + 3 low (3) = 68
+  score = 100 x (1 - 68/250) = 73
   After fixing the 2 expired certificates: penalty 41, score = 84
 
 Why this way: it is deterministic, explainable, and fixing one certificate visibly raises the score.
