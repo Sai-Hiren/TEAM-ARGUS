@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from agents.scanner.cert_parser import parse_certificate
+from agents.scanner.chains import read_chain
 
 SANDBOX = Path("sandbox")
 
@@ -39,6 +40,10 @@ def scan_estate(sandbox=SANDBOX):
             cert = parse_certificate(pem)
             cert["source"] = {"type": "file", "path": rel}
             cert["deployments"] = deployments.get(rel, [])
+            try:
+                cert["chain"] = read_chain(sandbox, rel, bool(cert["deployments"]))
+            except Exception:
+                cert["chain"] = None
             certs.append(cert)
         except Exception as e:
             errors.append({"source": rel, "error": f"{type(e).__name__}: {e}"})
@@ -46,7 +51,7 @@ def scan_estate(sandbox=SANDBOX):
         "schema_version": "1.0",
         "scan_id": "scan-" + uuid.uuid4().hex[:8],
         "scanned_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "scanner_version": "0.2.0",
+        "scanner_version": "0.3.0",
         "certificates": certs,
         "errors": errors,
     }

@@ -153,6 +153,44 @@ def check_untrusted_issuer(cert, now):
     return None
 
 
+def _chain_state(cert):
+    """skip, incomplete, misordered or ok. Chain None means unknown, so skip."""
+    chain = cert.get("chain")
+    if not chain or cert.get("is_self_signed"):
+        return "skip"
+    issuer = cert["issuer"]["rfc4514"]
+    if issuer not in [c["subject"] for c in chain[1:]]:
+        return "incomplete"
+    for i in range(len(chain) - 1):
+        if chain[i]["issuer"] != chain[i + 1]["subject"]:
+            return "misordered"
+    return "ok"
+
+
+def check_chain_incomplete(cert, now):
+    if _chain_state(cert) != "incomplete":
+        return None
+    return make_finding(
+        cert, "CHAIN_INCOMPLETE", "high",
+        "Server does not send the intermediate CA certificate",
+        {"issuer": cert["issuer"]["common_name"],
+         "certs_sent": len(cert["chain"]),
+         "chain_subjects": [c["subject"] for c in cert["chain"]]},
+    )
+
+
+def check_chain_misordered(cert, now):
+    if _chain_state(cert) != "misordered":
+        return None
+    return make_finding(
+        cert, "CHAIN_MISORDERED", "medium",
+        "Certificate chain is sent in the wrong order",
+        {"certs_sent": len(cert["chain"]),
+         "chain_subjects": [c["subject"] for c in cert["chain"]],
+         "expected_order": "leaf, then its issuer, then that issuer's issuer"},
+    )
+
+
 ALL_CHECKS = [
     check_expired,
     check_expiring_soon,
@@ -163,6 +201,8 @@ ALL_CHECKS = [
     check_hostname_mismatch,
     check_wildcard_misuse,
     check_untrusted_issuer,
+    check_chain_incomplete,
+    check_chain_misordered,
 ]
 
 
