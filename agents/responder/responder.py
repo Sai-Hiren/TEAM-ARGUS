@@ -76,6 +76,19 @@ def action_mode():
     return mode
 
 
+def mode_banner(mode):
+    if mode == "mock":
+        return "*** MOCK MODE: actions are PRETEND. Nothing real is changed. ***"
+    return "*** SANDBOX MODE: running the real sandbox action scripts. ***"
+
+
+def outcome_text(result):
+    # What goes in the audit log for one step.
+    if result.get("ok"):
+        return "ok"
+    return "FAILED: " + str(result.get("detail", "no detail given"))[:150]
+
+
 def _cli_args(name, args):
     out = ["--target", args["target"]]
     if name == "revoke_certificate":
@@ -124,6 +137,10 @@ def build_plan(target):
 
 def respond(target_name, reason, audit, auto_approve=False):
     target = find_target(target_name)
+    mode = action_mode()
+    print(mode_banner(mode))
+    audit.add("responder", "run_started", {"target": target_name, "action_mode": mode},
+              "Which action mode this run uses", mode)
     audit.add("responder", "incident_detected", {"target": target_name, "reason": reason},
               "Incident reported for a known target", "accepted")
 
@@ -154,7 +171,7 @@ def respond(target_name, reason, audit, auto_approve=False):
     for action, args in plan:
         result = run_action(action, args)
         ok = bool(result.get("ok"))
-        audit.add("responder", action, args, "Playbook step", "ok" if ok else "FAILED")
+        audit.add("responder", action, args, "Playbook step", outcome_text(result))
         if not ok:
             audit.add("responder", "playbook_stopped", {"failed_step": action},
                       "A step failed, stopping to stay safe", "stopped")
@@ -168,7 +185,11 @@ def respond(target_name, reason, audit, auto_approve=False):
 if __name__ == "__main__":
     target_name = sys.argv[1] if len(sys.argv) > 1 else "payments"
     audit = AuditLog()
-    success = respond(target_name, "Private key reported compromised", audit)
+    try:
+        success = respond(target_name, "Private key reported compromised", audit)
+    except ValueError as e:
+        print("STOPPED:", e)
+        sys.exit(1)
     audit.save()
     valid, bad = audit.verify()
     print()

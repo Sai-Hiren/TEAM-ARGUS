@@ -9,7 +9,10 @@ from langgraph.types import interrupt, Command
 from agents.scanner.estate_scan import scan_estate
 from agents.scanner.tls_scan import scan_tls
 from agents.analyst.runner import analyse, health_score
-from agents.responder.responder import AuditLog, find_target, build_plan, run_action
+from agents.responder.responder import (
+    AuditLog, find_target, build_plan, run_action,
+    action_mode, mode_banner, outcome_text,
+)
 
 COMPROMISE_CHECK = "KEY_COMPROMISE_REPORTED"
 
@@ -58,8 +61,8 @@ def compromise_finding(certs, target, reason, live_fp):
         "subject": subject,
         "source": {"type": "incident", "reported_by": "operator"},
         "title": "Private key reported compromised",
-        "evidence": f"Operator reported: {reason}. Service {target['service']} "
-                    f"was serving {short(live_fp)} when the report was made.",
+        "evidence": {"reported_reason": reason, "service": target["service"],
+                     "served_fingerprint": live_fp or None},
     }
 
 
@@ -67,6 +70,12 @@ def build_graph(audit):
     def scan(state):
         name = state.get("incident_target")
         target = find_target(name) if name else None  # refuses unknown targets first
+        if name:
+            mode = action_mode()
+            audit.add("orchestrator", "run_started",
+                      {"target": name, "action_mode": mode},
+                      "Which action mode this run uses", mode)
+            print(mode_banner(mode))
         result = scan_estate()
         certs = result["certificates"]
         audit.add("scanner", "scan_completed", {"source": "sandbox/targets.json"},
@@ -136,7 +145,7 @@ def build_graph(audit):
         for action, args in state["plan"]:
             result = run_action(action, args)
             ok = bool(result.get("ok"))
-            audit.add("responder", action, args, "Playbook step", "ok" if ok else "FAILED")
+            audit.add("responder", action, args, "Playbook step", outcome_text(result))
             if not ok:
                 audit.add("responder", "playbook_stopped", {"failed_step": action},
                           "A step failed, stopping to stay safe", "stopped")
@@ -158,15 +167,16 @@ def build_graph(audit):
         audit.add("scanner", "live_scan", {"target": name},
                   "Read the certificate the server is serving now", short(after))
         cleared = bool(before) and bool(after) and before != after
+        proof = {"check_id": COMPROMISE_CHECK, "target": name,
+                 "fingerprint_before": before or None,
+                 "fingerprint_after": after or None}
         if cleared:
-            audit.add("analyst", "incident_finding_cleared",
-                      {"check_id": COMPROMISE_CHECK, "target": name},
+            audit.add("analyst", "incident_finding_cleared", proof,
                       "Server now serves a different certificate than the compromised one",
-                      "cleared")
+                      f"cleared: {short(before)} -> {short(after)}")
         else:
             findings.append(compromise_finding(certs, target, state["reason"], before))
-            audit.add("analyst", "incident_finding_kept",
-                      {"check_id": COMPROMISE_CHECK, "target": name},
+            audit.add("analyst", "incident_finding_kept", proof,
                       "Could not prove the served certificate changed", "still open")
         health = health_score(findings, len(certs))
         audit.add("analyst", "verification_rescan", {"target": name},
