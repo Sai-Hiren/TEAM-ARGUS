@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "scan_id": "scan-412931c2",
+  "scanned_at": "2026-11-10T15:07:11Z",
+  "scanner_version": "0.1.0",
+  "certificates": [
+    {
+      "cert_id": "1b40992d24d02b6d1133922639769065766bc5717f4c11c4d8e1c39b1d6acb88",
+      "subject": {
+        "common_name": "expired.argus.local",
+        "rfc4514": "CN=expired.argus.local"
+      },
+      "issuer": {
+        "common_name": "ARGUS Demo CA",
+        "rfc4514": "CN=ARGUS Demo CA"
+      },
+      "serial_number": "3F8D8CB2ADE5BB5A899E3AC50AFB058B96254221",
+      "not_before": "2025-10-06T14:36:45Z",
+      "not_after": "2026-10-11T14:36:45Z",
+      "san": {
+        "dns_names": [
+          "expired.argus.local"
+        ],
+        "ip_addresses": []
+      },
+      "public_key": {
+        "type": "RSA",
+        "size_bits": 2048,
+        "curve": null
+      },
+      "signature_algorithm": {
+        "name": "sha256WithRSAEncryption",
+        "hash": "sha256"
+      },
+      "is_self_signed": false,
+      "source": {
+        "type": "file",
+        "path": "sample_certs/expired.pem"
+      }
+    },
+    {
+      "cert_id": "80e21a0fbd85a08b35838f817c3d9a08eb0101d19eba6df782d1edbf65516bfe",
+      "subject": {
+        "common_name": "expiring.argus.local",
+        "rfc4514": "CN=expiring.argus.local"
+      },
+      "issuer": {
+        "common_name": "ARGUS Demo CA",
+        "rfc4514": "CN=ARGUS Demo CA"
+      },
+      "serial_number": "2F25F36DA39CF53F4745C9DB892654557309F6DF",
+      "not_before": "2025-11-15T14:36:45Z",
+      "not_after": "2026-11-15T14:36:45Z",
+      "san": {
+        "dns_names": [
+          "expiring.argus.local"
+        ],
+        "ip_addresses": []
+      },
+      "public_key": {
+        "type": "RSA",
+        "size_bits": 2048,
+        "curve": null
+      },
+      "signature_algorithm": {
+        "name": "sha256WithRSAEncryption",
+        "hash": "sha256"
+      },
+      "is_self_signed": false,
+      "source": {
+        "type": "file",
+        "path": "sample_certs/expiring.pem"
+      }
+    },
+    {
+      "cert_id": "26f1d8c2a0d6db2ed487b43a869164e8cacdbccb98ec22db6d0642f082bf661b",
+      "subject": {
+        "common_name": "good.argus.local",
+        "rfc4514": "CN=good.argus.local"
+      },
+      "issuer": {
+        "common_name": "ARGUS Demo CA",
+        "rfc4514": "CN=ARGUS Demo CA"
+      },
+      "serial_number": "2F6B7152A92043753FAD4292408D5789F8E4BF99",
+      "not_before": "2026-10-11T14:36:45Z",
+      "not_after": "2027-11-10T14:36:45Z",
+      "san": {
+        "dns_names": [
+          "good.argus.local"
+        ],
+        "ip_addresses": []
+      },
+      "public_key": {
+        "type": "RSA",
+        "size_bits": 2048,
+        "curve": null
+      },
+      "signature_algorithm": {
+        "name": "sha256WithRSAEncryption",
+        "hash": "sha256"
+      },
+      "is_self_signed": false,
+      "source": {
+        "type": "file",
+        "path": "sample_certs/good.pem"
+      }
+    },
+    {
+      "cert_id": "58e4942aa69af68e1802f59e84ee771ee90b1967c5b428429a5a7f8cd8e5f15f",
+      "subject": {
+        "common_name": "longlived.argus.local",
+        "rfc4514": "CN=longlived.argus.local"
+      },
+      "issuer": {
+        "common_name": "ARGUS Demo CA",
+        "rfc4514": "CN=ARGUS Demo CA"
+      },
+      "serial_number": "39AFCAF9E2B08918A787FC2481700C253F443874",
+      "not_before": "2026-10-11T14:36:45Z",
+      "not_after": "2029-11-09T14:36:45Z",
+      "san": {
+        "dns_names": [
+          "longlived.argus.local"
+        ],
+        "ip_addresses": []
+      },
+      "public_key": {
+        "type": "RSA",
+        "size_bits": 2048,
+        "curve": null
+      },
+      "signature_algorithm": {
+        "name": "sha256WithRSAEncryption",
+        "hash": "sha256"
+      },
+      "is_self_signed": false,
+      "source": {
+        "type": "file",
+        "path": "sample_certs/longlived.pem"
+      }
+    },
+    {
+      "cert_id": "811d63d5fca10f103f7dfe650028d54b5cb9bed93bf09ca1b88fe7fefb79f879",
+      "subject": {
+        "common_name": "selfsigned.argus.local",
+        "rfc4514": "CN=selfsigned.argus.local"
+      },
+      "issuer": {
+        "common_name": "selfsigned.argus.local",
+        "rfc4514": "CN=selfsigned.argus.local"
+      },
+      "serial_number": "1E1CDF2EBA20B0B8BC26F980F459E32191456894",
+      "not_before": "2026-10-11T14:36:45Z",
+      "not_after": "2027-11-10T14:36:45Z",
+      "san": {
+        "dns_names": [
+          "selfsigned.argus.local"
+        ],
+        "ip_addresses": []
+      },
+      "public_key": {
+        "type": "RSA",
+        "size_bits": 2048,
+        "curve": null
+      },
+      "signature_algorithm": {
+        "name": "sha256WithRSAEncryption",
+        "hash": "sha256"
+      },
+      "is_self_signed": true,
+      "source": {
+        "type": "file",
+        "path": "sample_certs/selfsigned.pem"
+      }
+    },
+    {
+      "cert_id": "60d38a3cccac64f83de0d648b6aa6b035ee9ce51784e4473a4b015e2f933de63",
+      "subject": {
+        "common_name": "weak.argus.local",
+        "rfc4514": "CN=weak.argus.local"
+      },
+      "issuer": {
+        "common_name": "ARGUS Demo CA",
+        "rfc4514": "CN=ARGUS Demo CA"
+      },
+      "serial_number": "2F724CD7E9A35EF410DC67BFE1A96105D44D6E31",
+      "not_before": "2026-10-11T14:36:45Z",
+      "not_after": "2027-11-10T14:36:45Z",
+      "san": {
+        "dns_names": [
+          "weak.argus.local"
+        ],
+        "ip_addresses": []
+      },
+      "public_key": {
+        "type": "RSA",
+        "size_bits": 1024,
+        "curve": null
+      },
+      "signature_algorithm": {
+        "name": "sha256WithRSAEncryption",
+        "hash": "sha256"
+      },
+      "is_self_signed": false,
+      "source": {
+        "type": "file",
+        "path": "sample_certs/weak.pem"
+      }
+    }
+  ],
+  "errors": [
+    {
+      "source": "localhost:8443",
+      "error": "ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it"
+    }
+  ]
+}

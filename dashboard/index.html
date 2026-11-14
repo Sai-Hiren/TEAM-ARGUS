@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARGUS — PKI Security Command Centre</title>
+<style>
+/* ============================================================
+   ARGUS — PKI Security Command Centre
+   Single-file build: CSS + JS inline so it runs offline from
+   any folder (no CDN, no web fonts, no images, no libraries).
+   File map (for reference):
+     css/style.css  -> this <style> block
+     js/config.js   -> CONFIG object at top of <script>
+     js/api.js      -> adapter + fetch layer in <script>
+     js/demo.js     -> sample data + simulator in <script>
+     js/app.js      -> rendering + interactions in <script>
+     sample/*.json  -> SAMPLE object in <script>
+   ============================================================ */
+:root{
+  --bg0:#06090F; --bg1:#0B121C; --bg2:#0E1626;
+  --panel:rgba(13,22,36,.78); --panel2:rgba(10,18,30,.92);
+  --line:rgba(24,200,224,.16); --line2:rgba(185,245,228,.12);
+  --teal:#0E7C86; --cyan:#18C8E0; --mint:#B9F5E4;
+  --amber:#FFB020; --red:#FF4D4F; --ok:#2FE6A7;
+  --ink:#F4F8FB; --body:#A9BCCF; --dim:#5F768D; --dim2:#3D526B;
+  --disp:"Bahnschrift","Segoe UI Variable Display","Arial Narrow","Segoe UI",sans-serif;
+  --mono:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+  --serif:Georgia,"Times New Roman",serif;
+  --r:14px; --hdr:76px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--body);font-family:var(--disp);font-size:15px;line-height:1.55;overflow-x:hidden;min-height:100vh}
+::selection{background:rgba(24,200,224,.35);color:#fff}
+a{color:var(--cyan);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:4px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#1B2E44;border-radius:99px;border:2px solid var(--bg0)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- background layers ---------- */
+#netCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.55;pointer-events:none}
+.hexgrid{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50V16l28-16 28 16v34zM28 100l-28-16V50' fill='none' stroke='%2318C8E0' stroke-opacity='0.07'/%3E%3C/svg%3E");
+  background-size:56px 100px}
+.glowA,.glowB{position:fixed;border-radius:50%;filter:blur(90px);z-index:0;pointer-events:none}
+.glowA{width:640px;height:640px;top:-220px;right:-120px;background:radial-gradient(circle,rgba(14,124,134,.28),transparent 65%)}
+.glowB{width:520px;height:520px;bottom:-200px;left:-140px;background:radial-gradient(circle,rgba(24,200,224,.14),transparent 65%)}
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
+#progress{position:fixed;top:0;left:0;height:3px;width:0%;z-index:200;background:linear-gradient(90deg,var(--teal),var(--cyan),var(--mint));box-shadow:0 0 12px rgba(24,200,224,.7)}
+
+/* ---------- header ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--hdr);display:flex;align-items:center;gap:18px;padding:0 22px;
+  background:rgba(6,9,15,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);transition:height .3s ease,background .3s ease}
+header.shrunk{height:58px;background:rgba(6,9,15,.88)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;flex:none;filter:drop-shadow(0 0 10px rgba(24,200,224,.45))}
+.brand h1{font-size:22px;letter-spacing:.22em;color:var(--ink);font-weight:800;line-height:1}
+.brand h1 span{background:linear-gradient(90deg,var(--cyan),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim);margin-top:3px;white-space:nowrap}
+nav.mainnav{display:flex;gap:2px;margin-left:8px}
+nav.mainnav a{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--body);padding:8px 11px;border-radius:8px;transition:.2s}
+nav.mainnav a:hover{color:var(--ink);background:rgba(24,200,224,.08)}
+nav.mainnav a.on{color:var(--mint);background:rgba(24,200,224,.12);box-shadow:inset 0 0 0 1px rgba(24,200,224,.25)}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:6px 12px;border-radius:99px;border:1px solid}
+.pill .dot{width:8px;height:8px;border-radius:50%}
+.pill.live{color:var(--ok);border-color:rgba(47,230,167,.4);background:rgba(47,230,167,.08)}
+.pill.live .dot{background:var(--ok);animation:pulse 1.6s infinite}
+.pill.off{color:var(--red);border-color:rgba(255,77,79,.45);background:rgba(255,77,79,.08)}
+.pill.off .dot{background:var(--red)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,230,167,.5)}50%{box-shadow:0 0 0 6px rgba(47,230,167,0)}}
+.meta{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:right;line-height:1.5;white-space:nowrap}
+.meta b{color:var(--body);font-weight:600}
+.modeswitch{display:flex;background:rgba(11,18,28,.9);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}
+.modeswitch button{border:0;background:transparent;color:var(--dim);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:7px 13px;border-radius:99px;transition:.25s}
+.modeswitch button:hover{color:var(--ink)}
+.modeswitch button.on{background:linear-gradient(90deg,var(--teal),var(--cyan));color:#04141A;font-weight:800;box-shadow:0 0 16px rgba(24,200,224,.4)}
+
+/* ---------- layout ---------- */
+main{position:relative;z-index:1;padding-top:calc(var(--hdr) + 18px);max-width:1440px;margin:0 auto;padding-left:22px;padding-right:22px;padding-bottom:60px}
+.view{display:none;animation:viewIn .45s ease}
+.view.on{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.serif-accent{font-family:var(--serif);font-style:italic;color:var(--mint);font-weight:400}
+h2.big{font-size:clamp(38px,4.6vw,64px);line-height:.98;letter-spacing:-.02em;color:var(--ink);font-weight:800;text-transform:uppercase}
+h2.big em{font-family:var(--serif);font-style:italic;text-transform:none;font-weight:400;background:linear-gradient(90deg,var(--cyan),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:0}
+
+/* glass panel with gradient border */
+.panel{position:relative;background:linear-gradient(160deg,rgba(20,34,52,.82),rgba(9,16,27,.9));border-radius:var(--r);padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.panel::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(24,200,224,.5),rgba(24,200,224,.08) 40%,rgba(185,245,228,.25) 80%,rgba(14,124,134,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.panel h3{color:var(--ink);font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 small{letter-spacing:.05em;text-transform:none;color:var(--dim);font-family:var(--mono);font-size:11px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:14px}
+.hero-left{display:flex;flex-direction:column;gap:16px}
+.hero-right{display:flex;flex-direction:column;gap:16px}
+.lede{font-size:16px;color:var(--body);max-width:560px}
+.lede .serif-accent{font-size:17px}
+
+/* gauge */
+.gauge-wrap{display:flex;gap:22px;align-items:center}
+.gauge-box{position:relative;width:300px;height:300px;flex:none}
+.radar{position:absolute;inset:-26px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(24,200,224,.16) 40deg,transparent 80deg);animation:spin 7s linear infinite;mask:radial-gradient(circle,transparent 58%,#000 59%,#000 72%,transparent 73%);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59%,#000 72%,transparent 73%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(24,200,224,.22)}
+.ring2{position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(24,200,224,.1)}
+.gauge-box svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.gauge-num{font-size:84px;line-height:.9;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.gauge-num small{font-size:20px;color:var(--dim)}
+.gauge-label{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.gauge-status{font-family:var(--mono);font-size:12px;margin-top:8px;padding:4px 12px;border-radius:99px;border:1px solid}
+.gauge-status.ok{color:var(--ok);border-color:rgba(47,230,167,.4);background:rgba(47,230,167,.08)}
+.gauge-status.warn{color:var(--amber);border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.08)}
+.gauge-status.bad{color:var(--red);border-color:rgba(255,77,79,.5);background:rgba(255,77,79,.1)}
+.breakdown{flex:1;min-width:200px}
+.brow{display:flex;align-items:center;gap:10px;margin:9px 0;font-family:var(--mono);font-size:12px}
+.brow .k{width:74px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+.brow .bar{flex:1;height:8px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.brow .bar i{display:block;height:100%;border-radius:99px;transition:width .8s ease}
+.brow .v{width:26px;text-align:right;color:var(--ink)}
+.crit{color:var(--red)} .high{color:#FF8A5B} .med{color:var(--amber)} .low{color:var(--cyan)} .info{color:var(--dim)}
+
+/* counts */
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.count-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 16px;transition:.25s}
+.count-card:hover{border-color:rgba(24,200,224,.35);transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 24px rgba(24,200,224,.08)}
+.count-card .n{font-size:44px;font-weight:800;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.count-card .n small{font-size:14px;color:var(--dim)}
+.count-card .l{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.sev-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.sev-pill{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:99px;border:1px solid;display:inline-flex;gap:6px;align-items:center}
+.sev-pill b{font-size:13px}
+
+/* trend */
+.trend-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.delta{font-family:var(--mono);font-size:13px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid}
+.delta.up{color:var(--ok);border-color:rgba(47,230,167,.4);background:rgba(47,230,167,.07)}
+.delta.down{color:var(--red);border-color:rgba(255,77,79,.4);background:rgba(255,77,79,.07)}
+.delta.flat{color:var(--dim);border-color:var(--line)}
+
+/* alert banner */
+#alertBanner{display:none;margin-top:16px;border-radius:12px;padding:14px 18px;border:1px solid rgba(255,176,32,.5);background:linear-gradient(90deg,rgba(255,176,32,.12),rgba(255,77,79,.08));color:var(--ink);align-items:center;gap:12px;box-shadow:0 0 30px rgba(255,176,32,.12)}
+#alertBanner.show{display:flex}
+#alertBanner .pulse-dot{width:10px;height:10px;border-radius:50%;background:var(--amber);animation:pulse 1.4s infinite;flex:none}
+#alertBanner button{margin-left:auto;background:var(--amber);color:#1A1200;border:0;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;border-radius:8px}
+
+/* risks + chain row */
+.row2{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:18px}
+.risk{display:flex;gap:12px;align-items:flex-start;padding:12px 10px;border-radius:10px;border-bottom:1px solid rgba(255,255,255,.05);transition:.2s}
+.risk:hover{background:rgba(24,200,224,.05);transform:translateX(4px)}
+.risk .sev{flex:none;margin-top:2px}
+.risk .t{color:var(--ink);font-size:14px;font-weight:600}
+.risk .s{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
+.badge{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;border:1px solid;white-space:nowrap}
+.b-critical{color:var(--red);border-color:rgba(255,77,79,.5);background:rgba(255,77,79,.1)}
+.b-high{color:#FF8A5B;border-color:rgba(255,138,91,.45);background:rgba(255,138,91,.08)}
+.b-medium{color:var(--amber);border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.08)}
+.b-low{color:var(--cyan);border-color:rgba(24,200,224,.4);background:rgba(24,200,224,.07)}
+.b-info{color:var(--dim);border-color:rgba(95,118,141,.5);background:rgba(95,118,141,.1)}
+.b-open{color:var(--amber);border-color:rgba(255,176,32,.4)}
+.b-resolved{color:var(--ok);border-color:rgba(47,230,167,.4)}
+.b-pending{color:var(--amber);border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.1);box-shadow:0 0 14px rgba(255,176,32,.2)}
+.b-approved{color:var(--ok);border-color:rgba(47,230,167,.45)}
+.b-rejected{color:var(--red);border-color:rgba(255,77,79,.45)}
+.b-active{color:var(--cyan);border-color:rgba(24,200,224,.45)}
+.b-closed{color:var(--dim);border-color:rgba(95,118,141,.5)}
+
+/* chain + padlock */
+.chain-svg{width:100%;height:auto}
+.flow{stroke-dasharray:6 8;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.lockbox{display:flex;gap:16px;align-items:center;margin-top:8px}
+.lockbox .desc{font-size:13px}
+.lockbox .desc b{color:var(--ink)}
+.lock-ok{color:var(--ok)} .lock-bad{color:var(--red)}
+
+/* circuit divider */
+.circuit{margin:26px 0 6px;opacity:.8}
+
+/* trio */
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:14px}
+.trio .panel{min-height:170px}
+.trio .num{font-family:var(--mono);color:var(--cyan);font-size:12px;letter-spacing:.2em}
+.trio h4{color:var(--ink);font-size:20px;margin:8px 0 6px;letter-spacing:.02em}
+.trio p{font-size:13.5px}
+.trio .serif-accent{display:block;margin-top:10px;font-size:14px}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:rgba(24,200,224,.08);color:var(--ink);padding:10px 18px;border-radius:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;transition:.25s}
+.btn:hover{border-color:var(--cyan);box-shadow:0 0 20px rgba(24,200,224,.25);transform:translateY(-1px)}
+.btn.danger{border-color:rgba(255,77,79,.6);background:rgba(255,77,79,.1);color:#FFB3B4}
+.btn.danger:hover{box-shadow:0 0 24px rgba(255,77,79,.35);border-color:var(--red)}
+.btn.primary{background:linear-gradient(90deg,var(--teal),var(--cyan));color:#04141A;border:0}
+.btn.primary:hover{box-shadow:0 0 26px rgba(24,200,224,.45)}
+.btn.approve{background:linear-gradient(90deg,#0E7C86,#2FE6A7);color:#04140E;border:0}
+.btn.reject{background:rgba(255,77,79,.12);border-color:rgba(255,77,79,.55);color:#FFB3B4}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.sim-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.sim-row .serif-accent{font-size:15px}
+
+/* ---------- tables (Analyst) ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.search input{flex:1;background:transparent;border:0;color:var(--ink);padding:11px 0;font-family:var(--mono);font-size:13px;outline:none}
+.search input::placeholder{color:var(--dim)}
+.chip{border:1px solid var(--line);background:transparent;color:var(--body);font-size:11px;letter-spacing:.06em;padding:8px 13px;border-radius:99px;transition:.2s;text-transform:uppercase}
+.chip:hover{color:var(--ink);border-color:var(--cyan)}
+.chip.on{background:linear-gradient(90deg,var(--teal),var(--cyan));color:#04141A;border-color:transparent;font-weight:800}
+select.sel{background:rgba(11,18,28,.9);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:12px}
+.tbl-wrap{overflow:auto;border-radius:12px;border:1px solid rgba(255,255,255,.06);background:rgba(9,16,27,.6)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:860px}
+thead th{position:sticky;top:0;background:#0D1828;color:var(--dim);font-size:10px;letter-spacing:.16em;text-transform:uppercase;text-align:left;padding:12px 12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap;z-index:2}
+thead th:hover{color:var(--cyan)}
+tbody td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.045);color:var(--body);vertical-align:top}
+tbody tr{transition:transform .18s ease,background .18s ease;cursor:pointer}
+tbody tr:hover{background:rgba(24,200,224,.05);transform:translateY(-1px)}
+tbody tr.flash{animation:flash 1.6s ease}
+@keyframes flash{0%{background:rgba(24,200,224,.28)}100%{background:transparent}}
+.mono{font-family:var(--mono);font-size:12px}
+.dim{color:var(--dim)} .ink{color:var(--ink)} .mint{color:var(--mint)} .ok{color:var(--ok)} .warn{color:var(--amber)} .bad{color:var(--red)}
+.days{font-family:var(--mono);font-weight:700}
+.days.ok{color:var(--ok)} .days.warn{color:var(--amber)} .days.bad{color:var(--red)}
+.empty{padding:44px 20px;text-align:center;color:var(--dim)}
+.empty .serif-accent{font-size:18px;display:block;margin-bottom:6px}
+.skel{padding:14px}
+.skel i{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));background-size:200% 100%;animation:shim 1.3s infinite;margin:10px 0}
+@keyframes shim{to{background-position:-200% 0}}
+
+/* drawer + detail */
+.scrim{position:fixed;inset:0;background:rgba(3,5,9,.7);backdrop-filter:blur(4px);z-index:150;opacity:0;pointer-events:none;transition:.3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,94vw);z-index:160;background:var(--panel2);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:auto;padding:24px}
+.drawer.on{transform:none}
+.drawer h3{color:var(--ink);font-size:20px;margin-bottom:4px;word-break:break-word}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 14px;margin:16px 0;font-size:13px}
+.kv dt{color:var(--dim);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding-top:3px}
+.kv dd{color:var(--ink);font-family:var(--mono);font-size:12.5px;word-break:break-word}
+.explain{border-left:3px solid var(--cyan);background:rgba(24,200,224,.06);padding:14px 16px;border-radius:0 10px 10px 0;margin-top:14px}
+.explain .lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.explain p{color:var(--body);font-size:13.5px}
+.explain .serif-accent{display:block;margin-top:8px;font-size:13px}
+.xbtn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:10px;font-size:16px}
+
+/* approvals */
+.appr-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.appr-card{border:1px solid rgba(255,176,32,.55);box-shadow:0 0 34px rgba(255,176,32,.14),0 18px 50px rgba(0,0,0,.5)}
+.appr-card .urgent{display:flex;align-items:center;gap:8px;color:var(--amber);font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px}
+.appr-card .urgent i{width:8px;height:8px;border-radius:50%;background:var(--amber);animation:pulse 1.3s infinite}
+.appr-card h4{color:var(--ink);font-size:19px}
+.appr-card .reason{font-family:var(--serif);font-style:italic;color:var(--mint);margin:10px 0;font-size:15px}
+.appr-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.appr-actions input{flex:1;min-width:160px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font-family:var(--mono);font-size:13px}
+.hist{margin-top:18px}
+.hist-row{display:flex;gap:12px;align-items:center;padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;flex-wrap:wrap}
+
+/* stepper */
+.stepper{display:flex;align-items:flex-start;gap:0;margin:22px 0;overflow-x:auto;padding-bottom:8px}
+.step{flex:1;min-width:110px;text-align:center;position:relative;padding-top:34px}
+.step::before{content:"";position:absolute;top:15px;left:calc(-50% + 18px);right:calc(50% + 18px);height:2px;background:rgba(255,255,255,.12)}
+.step:first-child::before{display:none}
+.step.done::before{background:linear-gradient(90deg,var(--teal),var(--cyan))}
+.step .ball{position:absolute;top:0;left:50%;transform:translateX(-50%);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.18);background:#0D1828;color:var(--dim);font-family:var(--mono);font-size:12px;z-index:1}
+.step.done .ball{background:linear-gradient(135deg,var(--teal),var(--cyan));color:#04141A;border-color:transparent;font-weight:800}
+.step.running .ball{border-color:var(--cyan);color:var(--cyan);animation:spinRing 1.2s linear infinite}
+.step.running .ball::after{content:"";width:14px;height:14px;border-radius:50%;border:2px solid transparent;border-top-color:var(--cyan);animation:spin .7s linear infinite}
+.step.failed .ball{border-color:var(--red);color:var(--red);background:rgba(255,77,79,.12)}
+@keyframes spinRing{to{transform:translateX(-50%) rotate(360deg)}}
+.step .nm{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.step.done .nm{color:var(--mint)} .step.running .nm{color:var(--cyan)} .step.failed .nm{color:var(--red)}
+.mitre{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--amber);border:1px solid rgba(255,176,32,.45);background:rgba(255,176,32,.07);padding:6px 12px;border-radius:99px;margin-top:8px}
+
+/* audit */
+.agent{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:99px;border:1px solid;white-space:nowrap}
+.a-scanner{color:var(--cyan);border-color:rgba(24,200,224,.45);background:rgba(24,200,224,.07)}
+.a-analyst{color:#B79CFF;border-color:rgba(183,156,255,.4);background:rgba(183,156,255,.07)}
+.a-responder{color:var(--mint);border-color:rgba(185,245,228,.4);background:rgba(185,245,228,.07)}
+.a-human{color:var(--amber);border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.07)}
+.a-system{color:var(--dim);border-color:rgba(95,118,141,.5);background:rgba(95,118,141,.1)}
+.jsonbox{background:#050A12;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;font-family:var(--mono);font-size:12px;color:var(--mint);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;margin-top:10px}
+
+/* incident war room */
+.war{display:grid;grid-template-columns:1.5fr .9fr;gap:18px;margin-top:14px}
+.feed{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.feed-item{border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.02);font-size:12.5px}
+.feed-item .t{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.feed-item.flash{animation:flash 1.6s ease}
+
+/* presentation */
+#view-presentation{text-align:center}
+#view-presentation .gauge-box{margin:18px auto}
+#view-presentation h2.big{font-size:clamp(48px,7vw,96px)}
+#view-presentation .risk{justify-content:center;text-align:left;max-width:760px;margin:0 auto}
+#view-presentation .stepper{max-width:1100px;margin:22px auto}
+.pres-risk{font-size:22px;color:var(--ink);font-weight:700}
+.pres-risk small{display:block;font-family:var(--mono);font-size:13px;color:var(--dim);font-weight:400;margin-top:4px}
+
+/* dialog + toast */
+dialog{background:var(--panel2);border:1px solid rgba(255,77,79,.5);border-radius:16px;color:var(--body);padding:28px;max-width:440px;width:92vw;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(3,5,9,.75);backdrop-filter:blur(4px)}
+dialog h3{color:var(--ink);font-size:20px;margin-bottom:10px}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+#toasts{position:fixed;bottom:20px;right:20px;z-index:300;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:12px;padding:13px 16px;color:var(--ink);font-size:13px;max-width:360px;box-shadow:0 16px 40px rgba(0,0,0,.55);animation:toastIn .3s ease}
+.toast.err{border-left-color:var(--red)} .toast.ok{border-left-color:var(--ok)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+footer{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:0 22px 30px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--dim)}
+footer .serif-accent{font-size:13px}
+
+@media (max-width:1100px){
+  .hero,.row2,.trio,.appr-grid,.war{grid-template-columns:1fr}
+  nav.mainnav{display:none}
+  .gauge-wrap{flex-direction:column}
+  .meta{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+  .radar,.flow{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- film grain (tiny inline SVG filter, no external file) -->
+<svg class="grain" aria-hidden="true"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+<canvas id="netCanvas" aria-hidden="true"></canvas>
+<div class="hexgrid" aria-hidden="true"></div>
+<div class="glowA" aria-hidden="true"></div><div class="glowB" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
+
+<header id="hdr">
+  <div class="brand">
+    <!-- animated eye / shield logo -->
+    <svg class="logo" viewBox="0 0 48 48" role="img" aria-label="ARGUS logo">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E7C86"/><stop offset=".55" stop-color="#18C8E0"/><stop offset="1" stop-color="#B9F5E4"/></linearGradient></defs>
+      <path d="M24 3 42 10v13c0 11-8 18-18 22C14 41 6 34 6 23V10z" fill="none" stroke="url(#lg)" stroke-width="2.4"/>
+      <path id="lid" d="M9 24c4-7 9-10 15-10s11 3 15 10c-4 7-9 10-15 10S13 31 9 24z" fill="none" stroke="url(#lg)" stroke-width="2.2"/>
+      <circle cx="24" cy="24" r="6.5" fill="none" stroke="url(#lg)" stroke-width="2.2"/>
+      <circle cx="24" cy="24" r="2.6" fill="#B9F5E4"><animate attributeName="r" values="2.6;3.4;2.6" dur="2.4s" repeatCount="indefinite"/></circle>
+      <path d="M24 3v6M6 23h6M36 23h6" stroke="#18C8E0" stroke-width="1.6" opacity=".7"/>
+    </svg>
+    <div>
+      <h1>ARG<span>US</span></h1>
+      <div class="tagline">PKI Security Command Centre</div>
+    </div>
+  </div>
+
+  <nav class="mainnav" aria-label="Sections">
+    <a href="#overview" data-nav="overview" class="on">Overview</a>
+    <a href="#inventory" data-nav="inventory">Inventory</a>
+    <a href="#findings" data-nav="findings">Findings</a>
+    <a href="#approvals" data-nav="approvals">Approvals</a>
+    <a href="#remediation" data-nav="remediation">Remediation</a>
+    <a href="#audit" data-nav="audit">Audit Log</a>
+  </nav>
+
+  <div class="hdr-right">
+    <div class="modeswitch" role="tablist" aria-label="Interface mode">
+      <button data-mode="command" class="on" role="tab" aria-selected="true">Command</button>
+      <button data-mode="analyst" role="tab" aria-selected="false">Analyst</button>
+      <button data-mode="incident" role="tab" aria-selected="false">Incident</button>
+      <button data-mode="presentation" role="tab" aria-selected="false">Present</button>
+    </div>
+    <span id="livePill" class="pill live"><span class="dot"></span><span id="liveTxt">LIVE</span></span>
+    <div class="meta">last updated <b id="lastUpd">--:--:--</b><br>source <b id="srcLbl">Sample</b></div>
+  </div>
+</header>
+
+<main>
+<!-- ================= COMMAND / OVERVIEW ================= -->
+<section id="view-command" class="view on" aria-label="Command overview">
+  <div id="alertBanner" role="alert"><span class="pulse-dot"></span><span id="alertTxt"></span><button id="alertBtn">Open war room</button></div>
+
+  <div class="hero">
+    <div class="hero-left">
+      <div class="reveal">
+        <div class="eyebrow">Estate health · Live watch</div>
+        <h2 class="big" style="margin-top:10px">Every certificate.<br><em>Under watch.</em></h2>
+        <p class="lede" style="margin-top:12px">ARGUS watches the whole estate so nothing expires, weakens or breaks in silence. <span class="serif-accent">One eye on every key — before it becomes an incident.</span></p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Health score <small id="healthWhen">—</small></h3>
+        <div class="gauge-wrap">
+          <div class="gauge-box" aria-label="Health score gauge">
+            <div class="radar" aria-hidden="true"></div><div class="ring"></div><div class="ring2"></div>
+            <svg viewBox="0 0 300 300" width="300" height="300" aria-hidden="true">
+              <circle cx="150" cy="150" r="128" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16" stroke-linecap="round" stroke-dasharray="603 201"/>
+              <circle id="gaugeArc" cx="150" cy="150" r="128" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 804" style="transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1),stroke .4s"/>
+              <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E7C86"/><stop offset=".55" stop-color="#18C8E0"/><stop offset="1" stop-color="#B9F5E4"/></linearGradient></defs>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-num"><span id="gaugeNum">0</span><small>/100</small></div>
+              <div class="gauge-label">Estate health</div>
+              <div id="gaugeStatus" class="gauge-status ok">HEALTHY</div>
+            </div>
+          </div>
+          <div class="breakdown" id="breakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="panel reveal">
+        <div class="trend-head">
+          <h3 style="margin:0">Score trend <small>last 20 checks</small></h3>
+          <span id="deltaPill" class="delta flat">—</span>
+        </div>
+        <div id="trendBox" style="margin-top:10px"></div>
+        <p class="dim" style="font-size:12px;margin-top:6px">Change shown after remediation completes. <span class="serif-accent">Recovery is visible, not promised.</span></p>
+      </div>
+
+      <div class="counts reveal" id="counts"></div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="panel reveal">
+      <h3>Top risks <small>open findings · critical first</small></h3>
+      <div id="topRisks"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="panel reveal">
+        <h3>Certificate chain <small>trust path</small></h3>
+        <svg class="chain-svg" viewBox="0 0 360 120" role="img" aria-label="Certificate chain: Root CA to Intermediate to Leaf">
+          <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0E7C86"/><stop offset=".6" stop-color="#18C8E0"/><stop offset="1" stop-color="#B9F5E4"/></linearGradient></defs>
+          <line class="flow" x1="92" y1="60" x2="168" y2="60" stroke="url(#cg)" stroke-width="2.5"/>
+          <line class="flow" x1="192" y1="60" x2="268" y2="60" stroke="url(#cg)" stroke-width="2.5"/>
+          <g font-family="Consolas,monospace" font-size="10" fill="#A9BCCF" text-anchor="middle">
+            <circle cx="60" cy="60" r="32" fill="rgba(14,124,134,.14)" stroke="#0E7C86" stroke-width="1.6"/>
+            <text x="60" y="57" fill="#F4F8FB" font-size="11" font-weight="bold">ROOT</text><text x="60" y="71">CA</text>
+            <circle cx="180" cy="60" r="32" fill="rgba(24,200,224,.1)" stroke="#18C8E0" stroke-width="1.6"/>
+            <text x="180" y="57" fill="#F4F8FB" font-size="11" font-weight="bold">INTER.</text><text x="180" y="71">CA</text>
+            <circle cx="300" cy="60" r="32" fill="rgba(185,245,228,.1)" stroke="#B9F5E4" stroke-width="1.6"/>
+            <text x="300" y="57" fill="#F4F8FB" font-size="11" font-weight="bold">LEAF</text><text x="300" y="71">cert</text>
+          </g>
+        </svg>
+        <p class="dim" style="font-size:12px">Flowing dashes show live chain validation from root to leaf.</p>
+      </div>
+      <div class="panel reveal">
+        <h3>Key custody <small>payments</small></h3>
+        <div class="lockbox">
+          <svg id="padlock" width="72" height="86" viewBox="0 0 72 86" aria-label="Padlock status">
+            <rect x="10" y="36" width="52" height="42" rx="9" fill="rgba(24,200,224,.08)" stroke="#18C8E0" stroke-width="2.4"/>
+            <path id="shackle" d="M22 36v-8a14 14 0 0 1 28 0v8" fill="none" stroke="#18C8E0" stroke-width="3.4" style="transition:transform .5s ease;transform-origin:50px 36px"/>
+            <circle cx="36" cy="54" r="5" fill="#B9F5E4"/><rect x="34" y="57" width="4" height="10" rx="2" fill="#B9F5E4"/>
+            <path id="crack" d="M14 44l10 8-8 8 12 8" fill="none" stroke="#FF4D4F" stroke-width="2" opacity="0"/>
+          </svg>
+          <div class="desc"><b id="lockTitle" class="lock-ok">Keys intact</b><br><span id="lockDesc">No compromise reported. Custody verified at last scan.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="circuit reveal" width="100%" height="26" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 13h320v-8h180v16h220v-8h180v8h300" fill="none" stroke="rgba(24,200,224,.35)" stroke-width="1.4"/>
+    <circle cx="320" cy="13" r="3.4" fill="#18C8E0"/><circle cx="500" cy="5" r="3.4" fill="#B9F5E4"/><circle cx="720" cy="21" r="3.4" fill="#18C8E0"/><circle cx="900" cy="13" r="3.4" fill="#0E7C86"/>
+  </svg>
+
+  <div class="trio">
+    <div class="panel reveal"><div class="num">01 / SCANNER</div><h4>Collects the facts</h4><p>Reads certificates from files and live TLS endpoints. No judgement — just evidence, timestamped.</p><span class="serif-accent">“Show me what exists.”</span></div>
+    <div class="panel reveal"><div class="num">02 / ANALYST</div><h4>Finds the problems</h4><p>Checks every certificate against policy and scores the estate. Weak keys, expiry, bad chains — all surfaced.</p><span class="serif-accent">“Tell me what matters.”</span></div>
+    <div class="panel reveal"><div class="num">03 / RESPONDER</div><h4>Fixes, with approval</h4><p>Nothing destructive happens without a human. Revoke, reissue, deploy, verify — step by step, on record.</p><span class="serif-accent">“Fix it — but ask first.”</span></div>
+  </div>
+
+  <div class="panel reveal" style="margin-top:18px">
+    <h3>Demo simulator <small>sample mode only</small></h3>
+    <p style="font-size:14px">Trigger a key-compromise incident on <b class="ink mono">payments.argus.local</b> and watch the full loop: detect → approve → revoke → reissue → deploy → verify → notify.</p>
+    <div class="sim-row">
+      <button class="btn danger" id="simBtn">Simulate Key Compromise</button>
+      <span class="serif-accent">For the hackathon demo — safe, reversible, fully logged.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANALYST ================= -->
+<section id="view-analyst" class="view" aria-label="Analyst workspace">
+  <div class="eyebrow">Analyst workspace</div>
+  <h2 class="big" style="font-size:40px;margin-top:8px">Inventory, findings <em>&amp; audit.</em></h2>
+
+  <div id="sec-inventory" style="margin-top:22px">
+    <h3 style="color:var(--ink);letter-spacing:.18em;font-size:13px;text-transform:uppercase">Certificate inventory <span class="dim mono" id="invCount" style="text-transform:none;letter-spacing:0"></span></h3>
+    <div class="toolbar" role="group" aria-label="Inventory filters">
+      <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5F768D" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="invSearch" type="search" placeholder="Search subject, SAN, issuer, source…" aria-label="Search inventory"></label>
+      <button class="chip" data-invfilter="expired">Expired</button>
+      <button class="chip" data-invfilter="expiring">Expiring ≤30d</button>
+      <button class="chip" data-invfilter="weak">Weak key</button>
+      <button class="chip" data-invfilter="selfsigned">Self-signed</button>
+      <button class="chip" data-invfilter="tls">Live TLS only</button>
+    </div>
+    <div class="tbl-wrap"><table aria-label="Certificates"><thead><tr>
+      <th data-sort="subject">Subject ↕</th><th data-sort="issuer">Issuer ↕</th><th data-sort="not_after">Valid to ↕</th><th data-sort="days">Days left ↕</th><th>Key</th><th>Signature</th><th>Self-signed</th><th>Source</th><th>Deployment</th>
+    </tr></thead><tbody id="invBody"></tbody></table><div id="invEmpty" class="empty" hidden><span class="serif-accent">Nothing matches.</span>Try clearing a filter or two.</div><div id="invSkel" class="skel"><i></i><i></i><i></i></div></div>
+  </div>
+
+  <div id="sec-findings" style="margin-top:34px">
+    <h3 style="color:var(--ink);letter-spacing:.18em;font-size:13px;text-transform:uppercase">Findings</h3>
+    <div class="toolbar">
+      <select class="sel" id="sevFilter" aria-label="Filter by severity"><option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option><option>info</option></select>
+      <select class="sel" id="checkFilter" aria-label="Filter by check"><option value="">All checks</option></select>
+      <label class="search"><input id="findSearch" type="search" placeholder="Search findings…" aria-label="Search findings"></label>
+    </div>
+    <div class="tbl-wrap"><table aria-label="Findings"><thead><tr><th>Severity</th><th>Check ID</th><th>Subject</th><th>Title</th><th>Status</th><th>Source</th></tr></thead><tbody id="findBody"></tbody></table><div id="findEmpty" class="empty" hidden><span class="serif-accent">No findings. Estate looks healthy.</span>Nothing to report right now.</div><div id="findSkel" class="skel"><i></i><i></i></div></div>
+  </div>
+
+  <div id="sec-approvals" style="margin-top:34px">
+    <h3 style="color:var(--ink);letter-spacing:.18em;font-size:13px;text-transform:uppercase">Approvals</h3>
+    <div id="apprPending"></div>
+    <div class="hist panel" style="margin-top:18px"><h3>History <small>decided</small></h3><div id="apprHist"></div></div>
+  </div>
+
+  <div id="sec-remediation" style="margin-top:34px">
+    <h3 style="color:var(--ink);letter-spacing:.18em;font-size:13px;text-transform:uppercase">Remediation</h3>
+    <div id="remedBox"></div>
+  </div>
+
+  <div id="sec-audit" style="margin-top:34px">
+    <h3 style="color:var(--ink);letter-spacing:.18em;font-size:13px;text-transform:uppercase">Audit log</h3>
+    <div class="toolbar">
+      <select class="sel" id="agentFilter" aria-label="Filter by agent"><option value="">All agents</option><option>scanner</option><option>analyst</option><option>responder</option><option>human</option><option>system</option></select>
+      <select class="sel" id="eventFilter" aria-label="Filter by event type"><option value="">All event types</option><option>observation</option><option>finding</option><option>decision</option><option>approval</option><option>action</option></select>
+      <label class="search"><input id="auditSearch" type="search" placeholder="Search audit log…" aria-label="Search audit log"></label>
+      <button class="btn" id="dlJson">Download JSON</button>
+    </div>
+    <div class="tbl-wrap"><table aria-label="Audit log"><thead><tr><th>Timestamp</th><th>Agent</th><th>Event</th><th>Rationale</th><th>Outcome</th></tr></thead><tbody id="auditBody"></tbody></table><div id="auditEmpty" class="empty" hidden><span class="serif-accent">No audit events match.</span>Broaden the filters.</div><div id="auditSkel" class="skel"><i></i><i></i></div></div>
+  </div>
+</section>
+
+<!-- ================= INCIDENT WAR ROOM ================= -->
+<section id="view-incident" class="view" aria-label="Incident war room">
+  <div class="eyebrow" style="color:var(--amber)">Incident war room</div>
+  <h2 class="big" style="font-size:44px;margin-top:8px">Respond <em>deliberately.</em></h2>
+  <p class="lede" style="margin-top:8px">A human approves every destructive step. <span class="serif-accent">Speed matters — so does permission.</span></p>
+  <div class="war">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="panel"><h3>Remediation stepper <small id="incIdLbl">no active incident</small></h3><div id="warStepper"></div><div id="warIncident"></div></div>
+      <div id="warApproval"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="panel"><h3>Health <small>live</small></h3><div style="display:flex;align-items:center;gap:16px"><div class="gauge-num" style="font-size:64px"><span id="warScore">—</span></div><div><div class="gauge-label">Estate health</div><div id="warStatus" class="gauge-status ok" style="margin-top:6px">—</div></div></div>
+        <div class="lockbox" style="margin-top:14px"><svg id="padlock2" width="52" height="62" viewBox="0 0 72 86" aria-hidden="true"><rect x="10" y="36" width="52" height="42" rx="9" fill="rgba(24,200,224,.08)" stroke="#18C8E0" stroke-width="2.4"/><path class="shackle2" d="M22 36v-8a14 14 0 0 1 28 0v8" fill="none" stroke="#18C8E0" stroke-width="3.4" style="transition:transform .5s ease;transform-origin:50px 36px"/><circle cx="36" cy="54" r="5" fill="#B9F5E4"/><rect x="34" y="57" width="4" height="10" rx="2" fill="#B9F5E4"/><path class="crack2" d="M14 44l10 8-8 8 12 8" fill="none" stroke="#FF4D4F" stroke-width="2" opacity="0"/></svg><div class="desc" style="font-size:13px"><b id="warLockTitle" class="lock-ok">Keys intact</b><br><span id="warLockDesc">Custody verified.</span></div></div>
+      </div>
+      <div class="panel"><h3>Live audit feed <small>newest first</small></h3><div class="feed" id="warFeed"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRESENTATION ================= -->
+<section id="view-presentation" class="view" aria-label="Presentation mode">
+  <div class="eyebrow" style="justify-content:center">Projector mode · ARGUS</div>
+  <h2 class="big" style="margin-top:10px">Estate health <em>at a glance.</em></h2>
+  <div class="gauge-box">
+    <div class="radar"></div><div class="ring"></div>
+    <svg viewBox="0 0 300 300" width="300" height="300" aria-hidden="true"><circle cx="150" cy="150" r="128" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16" stroke-linecap="round" stroke-dasharray="603 201"/><circle id="presArc" cx="150" cy="150" r="128" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 804" style="transition:stroke-dasharray 1.1s ease"/></svg>
+    <div class="gauge-center"><div class="gauge-num" style="font-size:110px"><span id="presNum">0</span></div><div class="gauge-label">Health score</div><div id="presStatus" class="gauge-status ok">HEALTHY</div></div>
+  </div>
+  <h3 style="color:var(--ink);letter-spacing:.2em;font-size:13px;text-transform:uppercase;margin:26px 0 12px">Top risks</h3>
+  <div id="presRisks"></div>
+  <h3 style="color:var(--ink);letter-spacing:.2em;font-size:13px;text-transform:uppercase;margin:30px 0 6px">Remediation</h3>
+  <div id="presStepper"></div>
+  <p class="serif-accent" style="margin-top:26px;font-size:18px">“Trust, verified — continuously.”</p>
+</section>
+</main>
+
+<footer>
+  <span>ARGUS · PKI Security Command Centre · <span id="footSrc">Sample data</span></span>
+  <span class="serif-accent">“An eye on every key.”</span>
+  <span id="footUpd">—</span>
+</footer>
+
+<!-- drawer / dialog / toasts -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Details drawer" aria-hidden="true">
+  <button class="xbtn" id="drawerX" aria-label="Close details">✕</button>
+  <div id="drawerBody"></div>
+</aside>
+<dialog id="confirmDlg" aria-labelledby="dlgTitle">
+  <h3 id="dlgTitle">Simulate a key compromise on target: payments?</h3>
+  <p>This creates a demo incident for <b class="mono ink">payments.argus.local</b>. A critical finding, a pending approval and a score drop will follow. No real keys are touched.</p>
+  <div class="row"><button class="btn" id="dlgCancel">Cancel</button><button class="btn danger" id="dlgOk">Yes, simulate</button></div>
+</dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   js/config.js — single place to switch data source.
+   MODE "sample" = built-in demo data (offline).
+   MODE "api"    = real backend at API_BASE (needs server).
+   ============================================================ */
+const ARGUS_Q = new URLSearchParams(location.search);
+const CONFIG = { MODE:(ARGUS_Q.get("mode")==="api"?"api":"sample"), API_BASE:"http://127.0.0.1:8000", API_KEY:(localStorage.getItem("argus_key")||""), POLL_SECONDS:4 };
+if(CONFIG.MODE==="api" && !CONFIG.API_KEY){ const k=prompt("Enter the ARGUS API key"); if(k){ CONFIG.API_KEY=k.trim(); localStorage.setItem("argus_key",CONFIG.API_KEY); } }
+
+/* ============================================================
+   js/demo.js — sample data (mirrors sample/*.json).
+   ~12 certs, 8 findings, 20-point history, 1 incident,
+   1 closed approval, ~25 audit events.
+   ============================================================ */
+const NOW = Date.now();
+const iso = (ms)=> new Date(NOW+ms).toISOString();
+const dISO = (days)=> new Date(NOW+days*864e5).toISOString();
+const SAMPLE = {
+  certificates:[
+    {cert_id:"cert-001",subject:{common_name:"good.argus.local"},issuer:{common_name:"ARGUS Root CA"},not_before:dISO(-120),not_after:dISO(245),san:{dns_names:["good.argus.local","www.good.argus.local"]},public_key:{type:"RSA",size_bits:3072},signature_algorithm:{name:"sha256WithRSAEncryption",hash:"SHA-256"},is_self_signed:false,source:{type:"tls",host:"good.argus.local",port:443},deployment:{target_name:"web-frontend",service:"nginx",owner:"platform",criticality:"high"}},
+    {cert_id:"cert-002",subject:{common_name:"expired.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-400),not_after:dISO(-12),san:{dns_names:["expired.argus.local"]},public_key:{type:"RSA",size_bits:2048},signature_algorithm:{name:"sha256WithRSAEncryption",hash:"SHA-256"},is_self_signed:false,source:{type:"file",path:"/etc/pki/expired.pem"},deployment:{target_name:"legacy-portal",service:"apache",owner:"web",criticality:"medium"}},
+    {cert_id:"cert-003",subject:{common_name:"weak.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-60),not_after:dISO(305),san:{dns_names:["weak.argus.local"]},public_key:{type:"RSA",size_bits:1024},signature_algorithm:{name:"sha256WithRSAEncryption",hash:"SHA-256"},is_self_signed:false,source:{type:"tls",host:"weak.argus.local",port:443},deployment:{target_name:"iot-gateway",service:"mqtt",owner:"iot",criticality:"low"}},
+    {cert_id:"cert-004",subject:{common_name:"selfsigned.argus.local"},issuer:{common_name:"selfsigned.argus.local"},not_before:dISO(-30),not_after:dISO(335),san:{dns_names:["selfsigned.argus.local"]},public_key:{type:"EC",size_bits:256},signature_algorithm:{name:"ecdsa-with-SHA256",hash:"SHA-256"},is_self_signed:true,source:{type:"file",path:"/opt/intranet/selfsigned.pem"},deployment:{target_name:"intranet",service:"internal-app",owner:"it",criticality:"medium"}},
+    {cert_id:"cert-005",subject:{common_name:"expiring.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-330),not_after:dISO(18),san:{dns_names:["expiring.argus.local"]},public_key:{type:"RSA",size_bits:2048},signature_algorithm:{name:"sha256WithRSAEncryption",hash:"SHA-256"},is_self_signed:false,source:{type:"tls",host:"expiring.argus.local",port:443},deployment:{target_name:"billing-api",service:"api",owner:"finance",criticality:"high"}},
+    {cert_id:"cert-006",subject:{common_name:"longlived.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-700),not_after:dISO(1095),san:{dns_names:["longlived.argus.local"]},public_key:{type:"RSA",size_bits:2048},signature_algorithm:{name:"sha256WithRSAEncryption",hash:"SHA-256"},is_self_signed:false,source:{type:"file",path:"/srv/certs/longlived.pem"},deployment:{target_name:"archive",service:"backup",owner:"platform",criticality:"low"}},
+    {cert_id:"cert-007",subject:{common_name:"sha1.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-200),not_after:dISO(165),san:{dns_names:["sha1.argus.local"]},public_key:{type:"RSA",size_bits:2048},signature_algorithm:{name:"sha1WithRSAEncryption",hash:"SHA-1"},is_self_signed:false,source:{type:"tls",host:"sha1.argus.local",port:8443},deployment:{target_name:"partner-link",service:"sftp",owner:"integrations",criticality:"medium"}},
+    {cert_id:"cert-008",subject:{common_name:"payments.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-90),not_after:dISO(275),san:{dns_names:["payments.argus.local","pay.argus.local"]},public_key:{type:"EC",size_bits:384},signature_algorithm:{name:"ecdsa-with-SHA384",hash:"SHA-384"},is_self_signed:false,source:{type:"tls",host:"payments.argus.local",port:443},deployment:{target_name:"payments",service:"payment-svc",owner:"payments-team",criticality:"critical"}},
+    {cert_id:"cert-009",subject:{common_name:"api.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-45),not_after:dISO(320),san:{dns_names:["api.argus.local"]},public_key:{type:"RSA",size_bits:2048},signature_algorithm:{name:"sha256WithRSAEncryption",hash:"SHA-256"},is_self_signed:false,source:{type:"tls",host:"api.argus.local",port:443},deployment:{target_name:"api-gateway",service:"gateway",owner:"platform",criticality:"high"}},
+    {cert_id:"cert-010",subject:{common_name:"intranet.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-150),not_after:dISO(215),san:{dns_names:["intranet.argus.local","wiki.intranet.argus.local"]},public_key:{type:"RSA",size_bits:2048},signature_algorithm:{name:"sha256WithRSAEncryption",hash:"SHA-256"},is_self_signed:false,source:{type:"file",path:"/etc/pki/intranet.pem"},deployment:{target_name:"intranet",service:"wiki",owner:"it",criticality:"medium"}},
+    {cert_id:"cert-011",subject:{common_name:"vpn.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-20),not_after:dISO(345),san:{dns_names:["vpn.argus.local"]},public_key:{type:"EC",size_bits:256},signature_algorithm:{name:"ecdsa-with-SHA256",hash:"SHA-256"},is_self_signed:false,source:{type:"tls",host:"vpn.argus.local",port:443},deployment:{target_name:"vpn-gw",service:"wireguard",owner:"netops",criticality:"high"}},
+    {cert_id:"cert-012",subject:{common_name:"mail.argus.local"},issuer:{common_name:"ARGUS Intermediate CA"},not_before:dISO(-100),not_after:dISO(265),san:{dns_names:["mail.argus.local","smtp.mail.argus.local"]},public_key:{type:"RSA",size_bits:2048},signature_algorithm:{name:"sha256WithRSAEncryption",hash:"SHA-256"},is_self_signed:false,source:{type:"tls",host:"mail.argus.local",port:993},deployment:null}
+  ],
+  findings:[
+    {finding_id:"find-001",check_id:"EXPIRED_CERT",severity:"critical",cert_id:"cert-002",subject:"expired.argus.local",source:"scanner",title:"Certificate has expired",evidence:{not_after:dISO(-12),days_overdue:12,served_host:"expired.argus.local"},status:"open",explanation:"This certificate expired 12 days ago, so clients can no longer trust connections to expired.argus.local. Renewal should be prioritised because expired certs break TLS handshakes and may be treated as a compromise signal."},
+    {finding_id:"find-002",check_id:"EXPIRING_SOON",severity:"high",cert_id:"cert-005",subject:"expiring.argus.local",source:"scanner",title:"Certificate expires within 30 days",evidence:{not_after:dISO(18),days_left:18,owner:"finance"},status:"open",explanation:"With 18 days left, this certificate will expire soon. Renewal should start now so there is time to deploy and verify before expiry."},
+    {finding_id:"find-003",check_id:"WEAK_RSA_KEY",severity:"high",cert_id:"cert-003",subject:"weak.argus.local",source:"scanner",title:"RSA key below 2048 bits",evidence:{key_type:"RSA",size_bits:1024,minimum_bits:2048},status:"open",explanation:"A 1024-bit RSA key is below the 2048-bit minimum and can be factored with modest resources. Reissue with at least 2048 bits (or ECDSA P-256+) and redeploy."},
+    {finding_id:"find-004",check_id:"SHA1_SIGNATURE",severity:"medium",cert_id:"cert-007",subject:"sha1.argus.local",source:"scanner",title:"Certificate signed with SHA-1",evidence:{signature_algorithm:"sha1WithRSAEncryption",hash:"SHA-1"},status:"open",explanation:"SHA-1 signatures are deprecated because collisions are practical. Ask the issuer to re-sign with SHA-256 or stronger."},
+    {finding_id:"find-005",check_id:"SELF_SIGNED_UNEXPECTED",severity:"medium",cert_id:"cert-004",subject:"selfsigned.argus.local",source:"scanner",title:"Self-signed certificate in production path",evidence:{is_self_signed:true,issuer:"selfsigned.argus.local"},status:"open",explanation:"This certificate is self-signed, so clients cannot validate it against a trusted root. Replace it with a CA-issued certificate unless this host is explicitly exempted."},
+    {finding_id:"find-006",check_id:"LONG_VALIDITY",severity:"low",cert_id:"cert-006",subject:"longlived.argus.local",source:"scanner",title:"Validity period exceeds 825 days",evidence:{validity_days:1795,policy_max_days:825},status:"open",explanation:"A validity period far beyond policy increases the window if the key leaks. Shorten future lifetimes and rotate on a schedule."},
+    {finding_id:"find-007",check_id:"HOSTNAME_MISMATCH",severity:"low",cert_id:"cert-012",subject:"mail.argus.local",source:"scanner",title:"SAN does not cover served hostname",evidence:{served_host:"smtp.mail.argus.local",san:["mail.argus.local"]},status:"open",explanation:"The served hostname is not listed in the SANs, so strict clients will warn. Add the hostname to the SAN list on reissue."},
+    {finding_id:"find-008",check_id:"CHAIN_INCOMPLETE",severity:"info",cert_id:"cert-010",subject:"intranet.argus.local",source:"scanner",title:"Intermediate chain not served",evidence:{served_chain:["leaf"],expected:["leaf","intermediate"]},status:"resolved",explanation:"The server did not send the intermediate certificate. Some clients can still build the chain, but strict validators may fail. Serve the full chain."}
+  ],
+  health:{score:62,computed_at:iso(-36e5),breakdown:{critical:1,high:2,medium:2,low:2}},
+  health_history:Array.from({length:20},(_,i)=>({score:Math.round(58+Math.sin(i/3)*6+i*0.7),computed_at:iso(-(20-i)*36e5)})),
+  approvals:[
+    {approval_id:"appr-001",status:"approved",incident_id:"inc-000",target:"legacy-portal",action:"REVOKE_AND_REISSUE",evidence:{reason:"Expired cert blocking portal",cert_id:"cert-002"},reasoning:"Expired certificate is causing user-facing TLS failures. Revoke and reissue is low-risk and restores service.",requested_at:iso(-864e5*2),decided_by:"human:sai",decided_at:iso(-864e5*2+18e5)}
+  ],
+  incidents:[
+    {incident_id:"inc-000",type:"CERT_EXPIRY",target:"legacy-portal",status:"closed",created_at:iso(-864e5*2),mitre:null}
+  ],
+  remediations:[
+    {remediation_id:"rem-000",incident_id:"inc-000",steps:[{name:"detect",status:"done"},{name:"approval",status:"done"},{name:"revoke",status:"done"},{name:"reissue",status:"done"},{name:"deploy",status:"done"},{name:"verify",status:"done"},{name:"notify",status:"done"}]}
+  ],
+  audit_events:Array.from({length:25},(_,i)=>{
+    const agents=["scanner","analyst","responder","human","system"];
+    const types=["observation","finding","decision","approval","action"];
+    const a=agents[i%5], t=types[(i*2)%5];
+    return {event_id:"evt-"+String(25-i).padStart(3,"0"),timestamp:iso(-(25-i)*42e5),agent:a,event_type:t,inputs:{check_id:["EXPIRED_CERT","EXPIRING_SOON","WEAK_RSA_KEY","SHA1_SIGNATURE","SELF_SIGNED_UNEXPECTED"][i%5],cert_id:"cert-"+String((i%12)+1).padStart(3,"0"),scan_id:"scan-"+(100+i)},rationale:["Policy check completed against estate baseline.","Evidence collected from TLS handshake and file store.","Score recomputed from open findings.","Routine scan cycle finished.","Chain validation passed for leaf certificate."][i%5],outcome:["recorded","finding_raised","score_updated","no_action","ok"][i%5]};
+  })
+};
+/* fix history last point to match current score */
+SAMPLE.health_history[19].score = SAMPLE.health.score;
+
+/* ============================================================
+   js/api.js — the ONLY place that calls fetch().
+   One adapter per resource so backend field names can be
+   fixed in one place. Sample mode returns demo state.
+   ============================================================ */
+const clone = (o)=> JSON.parse(JSON.stringify(o));
+let demoState = clone(SAMPLE);           // mutable demo state (demo.js)
+let demoTimers = [];
+
+function normaliseCertificate(c){ return {cert_id:c.cert_id||"-",subject:c.subject||{},issuer:c.issuer||{},not_before:c.not_before||"-",not_after:c.not_after||"-",san:c.san||{dns_names:[]},public_key:c.public_key||{},signature_algorithm:c.signature_algorithm||{},is_self_signed:!!c.is_self_signed,source:c.source||{},deployment:c.deployment||null}; }
+function normaliseFinding(f){ return {finding_id:f.finding_id||"-",check_id:f.check_id||"-",severity:f.severity||"info",cert_id:f.cert_id||"-",subject:f.subject||"-",source:f.source||"-",title:f.title||"-",evidence:f.evidence||{},status:f.status||"open",explanation:f.explanation||""}; }
+function normaliseHealth(h){ return {score:(h&&h.score!=null)?h.score:0,computed_at:(h&&h.computed_at)||"-",breakdown:(h&&(h.breakdown||h.findings_by_severity))||{critical:0,high:0,medium:0,low:0}}; }
+function normaliseHistoryPoint(p){ return {score:p.score!=null?p.score:0,computed_at:p.computed_at||"-"}; }
+function normaliseApproval(a){ return {approval_id:a.approval_id||"-",status:a.status||"pending",incident_id:a.incident_id||"-",target:a.target||"-",action:a.action||"-",evidence:a.evidence||{},reasoning:a.reasoning||"",requested_at:a.requested_at||"-",decided_by:a.decided_by||"",decided_at:a.decided_at||""}; }
+function normaliseIncident(i){ return {incident_id:i.incident_id||"-",type:i.type||"-",target:i.target||"-",status:i.status||"open",created_at:i.created_at||"-",mitre:i.mitre||null}; }
+function normaliseRemediation(r){ return {remediation_id:r.remediation_id||"-",incident_id:r.incident_id||"-",steps:Array.isArray(r.steps)?r.steps:[]}; }
+function normaliseAuditEvent(e){ return {event_id:e.event_id||"-",timestamp:e.timestamp||"-",agent:e.agent||e.actor||"system",event_type:e.event_type||e.action||"observation",inputs:e.inputs||{},rationale:e.rationale||"",outcome:e.outcome||"-"}; }
+
+function unwrapEnvelope(j){ if(j && !Array.isArray(j) && typeof j==="object" && "count" in j){ for(const k in j){ if(Array.isArray(j[k])) return j[k]; } } return j; }
+async function apiFetch(path, opts){ return unwrapEnvelope(await apiFetchRaw(path, opts)); }
+async function apiFetchRaw(path, opts){
+  const res = await fetch(CONFIG.API_BASE + path, Object.assign({headers:{"X-API-Key":CONFIG.API_KEY,"Content-Type":"application/json"}}, opts||{}));
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  return res.json();
+}
+const delay = (ms)=> new Promise(r=>setTimeout(r,ms));
+
+const api = {
+  async getCertificates(){ if(CONFIG.MODE==="sample"){ await delay(120); return demoState.certificates.map(normaliseCertificate); } return (await apiFetch("/api/certificates")).map(normaliseCertificate); },
+  async getFindings(){ if(CONFIG.MODE==="sample"){ await delay(120); return demoState.findings.map(normaliseFinding); } return (await apiFetch("/api/findings")).map(normaliseFinding); },
+  async getHealthLatest(){ if(CONFIG.MODE==="sample"){ await delay(80); return normaliseHealth(demoState.health); } return normaliseHealth(await apiFetch("/api/health-scores/latest")); },
+  async getHealthHistory(){ if(CONFIG.MODE==="sample"){ await delay(80); return demoState.health_history.map(normaliseHistoryPoint); } return (await apiFetch("/api/health-scores")).map(normaliseHistoryPoint); },
+  async getApprovals(){ if(CONFIG.MODE==="sample"){ await delay(100); return demoState.approvals.map(normaliseApproval); } return (await apiFetch("/api/approvals")).map(normaliseApproval); },
+  async decideApproval(id, decision, approverName){
+    if(CONFIG.MODE==="sample"){ return demoDecideApproval(id, decision, approverName); }
+    return apiFetch("/api/approvals/"+encodeURIComponent(id)+"/decision",{method:"POST",body:JSON.stringify({decision:decision,decided_by:approverName})});
+  },
+  async getIncidents(){ if(CONFIG.MODE==="sample"){ await delay(80); return demoState.incidents.map(normaliseIncident); } return (await apiFetch("/api/incidents")).map(normaliseIncident); },
+  async createIncident(target){
+    if(CONFIG.MODE==="sample"){ return demoCreateIncident(target); }
+    return apiFetch("/api/incidents",{method:"POST",body:JSON.stringify({type:"KEY_COMPROMISE",target:target})});
+  },
+  async getRemediations(){ if(CONFIG.MODE==="sample"){ await delay(80); return demoState.remediations.map(normaliseRemediation); } return (await apiFetch("/api/remediations")).map(normaliseRemediation); },
+  async getAuditEvents(){ if(CONFIG.MODE==="sample"){ await delay(100); return demoState.audit_events.map(normaliseAuditEvent); } return (await apiFetch("/api/audit-events")).map(normaliseAuditEvent); }
+};
+
+/* ============================================================
+   js/demo.js (continued) — simulator, sample mode only.
+   ============================================================ */
+function pushAudit(agent, event_type, rationale, outcome, inputs){
+  demoState.audit_events.unshift({event_id:"evt-"+Date.now(),timestamp:new Date().toISOString(),agent,event_type,inputs:inputs||{},rationale,outcome});
+}
+function demoCreateIncident(target){
+  const incId = "inc-"+Date.now();
+  const remId = "rem-"+Date.now();
+  const apprId = "appr-"+Date.now();
+  const steps = ["detect","approval","revoke","reissue","deploy","verify","notify"].map((n,i)=>({name:n,status:i===0?"done":"pending"}));
+  demoState.incidents.unshift({incident_id:incId,type:"KEY_COMPROMISE",target,status:"open",created_at:new Date().toISOString(),mitre:"T1649"});
+  demoState.remediations.unshift({remediation_id:remId,incident_id:incId,steps});
+  pushAudit("system","observation","Key compromise reported for target "+target+".","incident_opened",{target,incident_id:incId});
+  demoTimers.push(setTimeout(()=>{
+    demoState.findings.unshift({finding_id:"find-"+Date.now(),check_id:"KEY_COMPROMISE",severity:"critical",cert_id:"cert-008",subject:target+".argus.local",source:"analyst",title:"Private key reported compromised",evidence:{target,report:"threat-intel feed",key_id:"ec-p384-payments-01"},status:"open",explanation:"A private key for this target was reported compromised. Treat the key as untrusted: revoke the certificate, reissue with a fresh key, and redeploy before the old key can be abused."});
+    demoState.health.score = Math.max(0, demoState.health.score - 20);
+    demoState.health.computed_at = new Date().toISOString();
+    demoState.health.breakdown.critical = (demoState.health.breakdown.critical||0)+1;
+    demoState.health_history.push({score:demoState.health.score,computed_at:new Date().toISOString()});
+    pushAudit("analyst","finding","Private key reported compromised for "+target+".","critical_finding",{target,incident_id:incId});
+    refresh();
+  },2000));
+  demoTimers.push(setTimeout(()=>{
+    demoState.approvals.unshift({approval_id:apprId,status:"pending",incident_id:incId,target,action:"REVOKE_AND_REISSUE",evidence:{target,key_id:"ec-p384-payments-01",finding:"Private key reported compromised"},reasoning:"The payments private key is reported compromised. Revoking and reissuing with a fresh key is the fastest way to restore trust without downtime.",requested_at:new Date().toISOString(),decided_by:"",decided_at:""});
+    pushAudit("responder","approval","Approval requested: REVOKE_AND_REISSUE for "+target+".","pending",{target,approval_id:apprId});
+    refresh();
+  },4000));
+  return Promise.resolve({incident_id:incId});
+}
+function demoDecideApproval(id, decision, approverName){
+  const a = demoState.approvals.find(x=>x.approval_id===id);
+  if(!a) return Promise.resolve({});
+  a.status = decision; a.decided_by = approverName; a.decided_at = new Date().toISOString();
+  const inc = demoState.incidents.find(x=>x.incident_id===a.incident_id);
+  const rem = demoState.remediations.find(x=>x.incident_id===a.incident_id);
+  pushAudit("human","decision","Approval "+decision+" for "+a.target+" by "+approverName+".",decision,{approval_id:id,target:a.target});
+  if(decision==="rejected"){
+    if(inc) inc.status="closed";
+    if(rem) rem.steps.forEach(s=>{ if(s.name!=="detect"&&s.name!=="approval") s.status="pending"; });
+    pushAudit("responder","action","Incident closed after rejection. Score unchanged.","closed",{target:a.target});
+    refresh();
+    return Promise.resolve({});
+  }
+  if(rem){
+    rem.steps.forEach(s=>{ if(s.name==="approval") s.status="done"; });
+    const order=["revoke","reissue","deploy","verify","notify"];
+    order.forEach((name,idx)=>{
+      demoTimers.push(setTimeout(()=>{
+        const st = rem.steps.find(s=>s.name===name);
+        if(st) st.status="done";
+        pushAudit("responder","action","Step completed: "+name+" for "+a.target+".","done",{step:name,target:a.target});
+        if(name==="notify"){
+          const f = demoState.findings.find(x=>x.title==="Private key reported compromised"&&x.status==="open");
+          if(f) f.status="resolved";
+          if(inc) inc.status="closed";
+          const startScore = SAMPLE.health.score;
+          demoState.health.score = Math.min(100, startScore + 8);
+          demoState.health.computed_at = new Date().toISOString();
+          demoState.health.breakdown.critical = Math.max(0,(demoState.health.breakdown.critical||1)-1);
+          demoState.health_history.push({score:demoState.health.score,computed_at:new Date().toISOString()});
+          pushAudit("system","observation","Remediation complete. Finding resolved, incident closed, score recovered.","recovered",{target:a.target,score:demoState.health.score});
+        }
+        refresh();
+      },(idx+1)*2000));
+    });
+  }
+  refresh();
+  return Promise.resolve({});
+}
+
+/* ============================================================
+   js/app.js — state, rendering, interactions.
+   ============================================================ */
+const state = {certificates:[],findings:[],health:null,history:[],approvals:[],incidents:[],remediations:[],audit:[]};
+const seen = {certs:new Set(),findings:new Set(),approvals:new Set(),audit:new Set()};
+let invFilter=null, invSort={key:"subject",dir:1}, invQuery="";
+let findSev="", findCheck="", findQuery="";
+let auditAgent="", auditEvent="", auditQuery="";
+let loaded=false;
+
+const $ = (s)=>document.querySelector(s);
+const $$ = (s)=>Array.from(document.querySelectorAll(s));
+const dash = (v)=> (v===undefined||v===null||v==="") ? "-" : v;
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtDate(s){ if(!s||s==="-") return "-"; const d=new Date(s); if(isNaN(d)) return String(s); return d.toISOString().slice(0,10); }
+function fmtTime(s){ if(!s||s==="-") return "-"; const d=new Date(s); if(isNaN(d)) return String(s); return d.toTimeString().slice(0,8); }
+function daysLeft(c){ const ms=new Date(c.not_after)-Date.now(); return Math.floor(ms/864e5); }
+function toast(msg, kind){
+  const t=document.createElement("div"); t.className="toast "+(kind||""); t.textContent=msg;
+  $("#toasts").appendChild(t); setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .4s"; setTimeout(()=>t.remove(),420); },4200);
+}
+function setLive(on){
+  const p=$("#livePill"); p.className="pill "+(on?"live":"off"); $("#liveTxt").textContent=on?"LIVE":"OFFLINE";
+}
+function scoreClass(s){ return s>=80?"ok":(s>=50?"warn":"bad"); }
+function scoreWord(s){ return s>=80?"HEALTHY":(s>=50?"AT RISK":"CRITICAL"); }
+
+/* ---------- count-up ---------- */
+function countUp(el, to){
+  const from = parseInt(el.textContent,10)||0; const t0=performance.now(), dur=900;
+  function tick(t){ const p=Math.min(1,(t-t0)/dur); const v=Math.round(from+(to-from)*(1-Math.pow(1-p,3))); el.textContent=v; if(p<1) requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- gauge + trend ---------- */
+function renderGauge(){
+  const h=state.health; if(!h) return;
+  const s=h.score;
+  const arc=$("#gaugeArc"); arc.style.strokeDasharray=(s/100*603)+" 804";
+  arc.style.stroke = s>=80 ? "url(#gg)" : (s>=50 ? "#FFB020" : "#FF4D4F");
+  countUp($("#gaugeNum"), s);
+  const st=$("#gaugeStatus"); st.textContent=scoreWord(s); st.className="gauge-status "+scoreClass(s);
+  $("#healthWhen").textContent="computed "+fmtTime(h.computed_at);
+  const b=h.breakdown||{};
+  const rows=[["critical",b.critical||0,"#FF4D4F"],["high",b.high||0,"#FF8A5B"],["medium",b.medium||0,"#FFB020"],["low",b.low||0,"#18C8E0"]];
+  const max=Math.max(1,...rows.map(r=>r[1]));
+  $("#breakdown").innerHTML = rows.map(r=>'<div class="brow"><span class="k">'+r[0]+'</span><span class="bar"><i style="width:'+Math.round(r[1]/max*100)+'%;background:'+r[2]+'"></i></span><span class="v">'+r[1]+'</span></div>').join("") + '<p class="dim" style="font-size:12px;margin-top:10px">Open findings by severity. <span class="serif-accent">Displayed, never recalculated here.</span></p>';
+  // war room + presentation mirrors
+  $("#warScore").textContent=s; const ws=$("#warStatus"); ws.textContent=scoreWord(s); ws.className="gauge-status "+scoreClass(s);
+  countUp($("#presNum"), s); const ps=$("#presStatus"); ps.textContent=scoreWord(s); ps.className="gauge-status "+scoreClass(s);
+  $("#presArc").style.strokeDasharray=(s/100*603)+" 804";
+  $("#presArc").style.stroke = s>=80 ? "url(#gg)" : (s>=50 ? "#FFB020" : "#FF4D4F");
+  renderTrend();
+}
+function renderTrend(){
+  const hist=state.history; const box=$("#trendBox");
+  if(!hist.length){ box.innerHTML='<p class="dim">No history yet.</p>'; return; }
+  const W=520,H=150,pad=14;
+  const min=Math.min(...hist.map(p=>p.score))-4, max=Math.max(...hist.map(p=>p.score))+4;
+  const X=i=> pad + i*(W-2*pad)/Math.max(1,hist.length-1);
+  const Y=v=> H-pad - (v-min)*(H-2*pad)/Math.max(1,(max-min));
+  const pts=hist.map((p,i)=>X(i).toFixed(1)+","+Y(p.score).toFixed(1)).join(" ");
+  const area="M"+X(0)+","+Y(hist[0].score)+" "+hist.map((p,i)=>"L"+X(i)+","+Y(p.score)).join(" ")+" L"+X(hist.length-1)+","+H+" L"+X(0)+","+H+" Z";
+  const last=hist[hist.length-1].score, first=hist[0].score, d=last-first;
+  const pill=$("#deltaPill");
+  if(d>0){ pill.className="delta up"; pill.innerHTML="▲ +"+d+" since start"; }
+  else if(d<0){ pill.className="delta down"; pill.innerHTML="▼ "+d+" since start"; }
+  else { pill.className="delta flat"; pill.textContent="— no change"; }
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Score trend chart"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18C8E0" stop-opacity=".28"/><stop offset="1" stop-color="#18C8E0" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#tg)"/><polyline points="'+pts+'" fill="none" stroke="#18C8E0" stroke-width="2.4" stroke-linejoin="round"/><circle cx="'+X(hist.length-1)+'" cy="'+Y(last)+'" r="4.5" fill="#B9F5E4" stroke="#0E7C86" stroke-width="2"/><text x="'+X(hist.length-1)+'" y="'+(Y(last)-10)+'" fill="#B9F5E4" font-family="Consolas,monospace" font-size="12" text-anchor="end">'+last+'</text></svg>';
+}
+
+/* ---------- counts + risks ---------- */
+function renderCounts(){
+  const open=state.findings.filter(f=>f.status==="open");
+  const by={critical:0,high:0,medium:0,low:0,info:0};
+  open.forEach(f=>{ if(by[f.severity]!=null) by[f.severity]++; });
+  $("#counts").innerHTML =
+    '<div class="count-card"><div class="n" data-count="'+state.certificates.length+'">0</div><div class="l">Certificates</div></div>'+
+    '<div class="count-card"><div class="n" data-count="'+open.length+'">0</div><div class="l">Open findings</div></div>'+
+    '<div class="count-card" style="grid-column:1/-1"><div class="l" style="margin:0 0 8px">Open by severity</div><div class="sev-row">'+
+    '<span class="sev-pill b-critical"><b>'+by.critical+'</b> critical</span><span class="sev-pill b-high"><b>'+by.high+'</b> high</span><span class="sev-pill b-medium"><b>'+by.medium+'</b> medium</span><span class="sev-pill b-low"><b>'+by.low+'</b> low</span><span class="sev-pill b-info"><b>'+by.info+'</b> info</span></div></div>';
+  $$("#counts [data-count]").forEach(el=>countUp(el, parseInt(el.dataset.count,10)));
+}
+const SEV_ORDER={critical:0,high:1,medium:2,low:3,info:4};
+function topRisks(){
+  return state.findings.filter(f=>f.status==="open").sort((a,b)=>(SEV_ORDER[a.severity]??9)-(SEV_ORDER[b.severity]??9)).slice(0,5);
+}
+function renderRisks(){
+  const list=topRisks(); const box=$("#topRisks");
+  if(!list.length){ box.innerHTML='<div class="empty"><span class="serif-accent">No findings. Estate looks healthy.</span>All clear right now.</div>'; }
+  else box.innerHTML=list.map(f=>'<div class="risk"><span class="badge b-'+f.severity+' sev">'+esc(f.severity)+'</span><div><div class="t">'+esc(f.title)+'</div><div class="s">'+esc(f.subject)+' · '+esc(f.check_id)+' · '+esc(f.finding_id)+'</div></div></div>').join("");
+  const p=$("#presRisks");
+  p.innerHTML=list.length?list.map(f=>'<div class="pres-risk" style="margin:10px 0">'+esc(f.title)+'<small>'+esc(f.subject)+' · '+esc(f.severity).toUpperCase()+' · '+esc(f.check_id)+'</small></div>').join(""):'<p class="serif-accent" style="font-size:20px">No open risks. Estate looks healthy.</p>';
+}
+
+/* ---------- padlock ---------- */
+function renderLock(){
+  const compromised = state.findings.some(f=>f.title==="Private key reported compromised"&&f.status==="open") || state.incidents.some(i=>i.type==="KEY_COMPROMISE"&&i.status==="open");
+  const sh=$("#shackle"), cr=$("#crack");
+  if(compromised){
+    sh.style.transform="rotate(28deg) translateY(-4px)"; sh.setAttribute("stroke","#FF4D4F"); cr.setAttribute("opacity","1");
+    $("#lockTitle").textContent="Key compromised"; $("#lockTitle").className="lock-bad";
+    $("#lockDesc").textContent="payments private key reported compromised. Awaiting approved remediation.";
+    const sh2=$(".shackle2"), cr2=$(".crack2");
+    if(sh2){ sh2.style.transform="rotate(28deg) translateY(-4px)"; sh2.setAttribute("stroke","#FF4D4F"); cr2.setAttribute("opacity","1"); }
+    $("#warLockTitle").textContent="Key compromised"; $("#warLockTitle").className="lock-bad";
+    $("#warLockDesc").textContent="payments key compromised — remediation in progress.";
+  } else {
+    sh.style.transform="none"; sh.setAttribute("stroke","#18C8E0"); cr.setAttribute("opacity","0");
+    $("#lockTitle").textContent="Keys intact"; $("#lockTitle").className="lock-ok";
+    $("#lockDesc").textContent="No compromise reported. Custody verified at last scan.";
+    const sh2=$(".shackle2"), cr2=$(".crack2");
+    if(sh2){ sh2.style.transform="none"; sh2.setAttribute("stroke","#18C8E0"); cr2.setAttribute("opacity","0"); }
+    $("#warLockTitle").textContent="Keys intact"; $("#warLockTitle").className="lock-ok";
+    $("#warLockDesc").textContent="Custody verified.";
+  }
+}
+
+/* ---------- alert banner ---------- */
+function renderAlert(){
+  const pend=state.approvals.find(a=>a.status==="pending");
+  const inc=state.incidents.find(i=>i.status==="open");
+  const b=$("#alertBanner");
+  if(pend){ b.classList.add("show"); $("#alertTxt").textContent="Approval pending: "+pend.action+" on "+pend.target+". A human decision is required."; }
+  else if(inc){ b.classList.add("show"); $("#alertTxt").textContent="Active incident: "+inc.type+" on "+inc.target+" ("+inc.incident_id+")."; }
+  else b.classList.remove("show");
+}
+
+/* ---------- inventory ---------- */
+function sourceText(s){ if(!s||!s.type) return "-"; return s.type==="file" ? (s.path||"-") : ((s.host||"-")+":"+(s.port||"-")); }
+function renderInventory(){
+  $("#invSkel").style.display="none";
+  let list=state.certificates.slice();
+  if(invQuery){ const q=invQuery.toLowerCase(); list=list.filter(c=>JSON.stringify(c).toLowerCase().includes(q)); }
+  if(invFilter==="expired") list=list.filter(c=>daysLeft(c)<0);
+  if(invFilter==="expiring") list=list.filter(c=>daysLeft(c)>=0&&daysLeft(c)<=30);
+  if(invFilter==="weak") list=list.filter(c=>c.public_key&&c.public_key.type==="RSA"&&c.public_key.size_bits<2048);
+  if(invFilter==="selfsigned") list=list.filter(c=>c.is_self_signed);
+  if(invFilter==="tls") list=list.filter(c=>c.source&&c.source.type==="tls");
+  const k=invSort.key;
+  list.sort((a,b)=>{
+    let va,vb;
+    if(k==="subject"){ va=a.subject.common_name||""; vb=b.subject.common_name||""; }
+    else if(k==="issuer"){ va=a.issuer.common_name||""; vb=b.issuer.common_name||""; }
+    else if(k==="not_after"){ va=a.not_after; vb=b.not_after; }
+    else if(k==="days"){ va=daysLeft(a); vb=daysLeft(b); }
+    else { va=""; vb=""; }
+    return (va>vb?1:va<vb?-1:0)*invSort.dir;
+  });
+  $("#invCount").textContent="· "+list.length+" of "+state.certificates.length;
+  const tb=$("#invBody"); tb.innerHTML="";
+  $("#invEmpty").hidden=list.length>0;
+  list.forEach(c=>{
+    const tr=document.createElement("tr"); tr.dataset.id=c.cert_id;
+    if(loaded&&!seen.certs.has(c.cert_id)) tr.classList.add("flash");
+    const d=daysLeft(c); const dcls=d<0?"bad":(d<=30?"warn":"ok");
+    const key=(c.public_key.type||"-")+" "+(c.public_key.size_bits||"-")+"b";
+    const sig=(c.signature_algorithm.hash||c.signature_algorithm.name||"-");
+    const dep=c.deployment?((c.deployment.service||"-")+" · "+(c.deployment.owner||"-")):"unknown";
+    const cells=[c.subject.common_name||"-", c.issuer.common_name||"-", fmtDate(c.not_after), null, key, sig, c.is_self_signed?"yes":"no", sourceText(c.source), dep];
+    cells.forEach((v,i)=>{
+      const td=document.createElement("td");
+      if(i===3){ td.innerHTML='<span class="days '+dcls+'">'+d+'</span>'; }
+      else if(i===0){ td.className="ink mono"; td.textContent=dash(v); }
+      else if(i===8){ td.className="mono"; td.textContent=dash(v); }
+      else { td.className="mono"; td.textContent=dash(v); }
+      tr.appendChild(td);
+    });
+    tr.addEventListener("click",()=>openCert(c.cert_id));
+    tb.appendChild(tr);
+  });
+  state.certificates.forEach(c=>seen.certs.add(c.cert_id));
+}
+
+/* ---------- findings ---------- */
+function renderFindings(){
+  $("#findSkel").style.display="none";
+  let list=state.findings.slice();
+  if(findSev) list=list.filter(f=>f.severity===findSev);
+  if(findCheck) list=list.filter(f=>f.check_id===findCheck);
+  if(findQuery){ const q=findQuery.toLowerCase(); list=list.filter(f=>JSON.stringify(f).toLowerCase().includes(q)); }
+  const tb=$("#findBody"); tb.innerHTML="";
+  $("#findEmpty").hidden=list.length>0;
+  list.forEach(f=>{
+    const tr=document.createElement("tr");
+    if(loaded&&!seen.findings.has(f.finding_id)) tr.classList.add("flash");
+    const vals=[null,f.check_id,f.subject,f.title,null,f.source];
+    vals.forEach((v,i)=>{
+      const td=document.createElement("td");
+      if(i===0) td.innerHTML='<span class="badge b-'+esc(f.severity)+'">'+esc(f.severity)+'</span>';
+      else if(i===4) td.innerHTML='<span class="badge '+(f.status==="open"?"b-open":"b-resolved")+'">'+esc(f.status)+'</span>';
+      else if(i===1||i===2){ td.className="mono ink"; td.textContent=dash(v); }
+      else { td.className="mono"; td.textContent=dash(v); }
+      tr.appendChild(td);
+    });
+    tr.addEventListener("click",()=>openFinding(f.finding_id));
+    tb.appendChild(tr);
+  });
+  state.findings.forEach(f=>seen.findings.add(f.finding_id));
+  // populate check filter once
+  const sel=$("#checkFilter"); const cur=sel.value;
+  const checks=[...new Set(state.findings.map(f=>f.check_id))].sort();
+  sel.innerHTML='<option value="">All checks</option>'+checks.map(c=>'<option'+(c===cur?" selected":"")+'>'+esc(c)+'</option>').join("");
+}
+
+/* ---------- approvals ---------- */
+function approvalCard(a){
+  const card=document.createElement("div"); card.className="panel appr-card";
+  if(loaded&&!seen.approvals.has(a.approval_id)) card.classList.add("flash");
+  card.innerHTML='<div class="urgent"><i></i>Approval required</div>'+
+    '<h4>'+esc(a.action)+' → '+esc(a.target)+'</h4>'+
+    '<div class="mono dim" style="font-size:11px;margin-top:4px">'+esc(a.approval_id)+' · incident '+esc(a.incident_id)+' · requested '+fmtTime(a.requested_at)+'</div>'+
+    '<p class="reason">“'+esc(a.reasoning||"No reasoning supplied.")+'”</p>'+
+    '<dl class="kv">'+Object.entries(a.evidence||{}).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(typeof v==="object"?JSON.stringify(v):v)+'</dd>').join("")+'</dl>'+
+    '<div class="appr-actions"><input type="text" value="human:sai" aria-label="Approver name" data-approver><button class="btn approve" data-act="approved">Approve</button><button class="btn reject" data-act="rejected">Reject</button></div>';
+  card.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",async()=>{
+    const name=card.querySelector("[data-approver]").value.trim()||"human:sai";
+    btn.disabled=true; btn.textContent="Working…";
+    try{ await api.decideApproval(a.approval_id, btn.dataset.act, name); toast("Decision recorded: "+btn.dataset.act+" by "+name,"ok"); await refresh(); }
+    catch(e){ toast("Decision failed — check connection.","err"); btn.disabled=false; btn.textContent=btn.dataset.act==="approved"?"Approve":"Reject"; }
+  }));
+  return card;
+}
+function renderApprovals(){
+  const pend=state.approvals.filter(a=>a.status==="pending");
+  const hist=state.approvals.filter(a=>a.status!=="pending");
+  const box=$("#apprPending"); box.innerHTML="";
+  if(!pend.length) box.innerHTML='<div class="empty"><span class="serif-accent">No pending approvals.</span>Nothing waiting on a human.</div>';
+  else { const g=document.createElement("div"); g.className="appr-grid"; pend.forEach(a=>g.appendChild(approvalCard(a))); box.appendChild(g); }
+  $("#apprHist").innerHTML = hist.length?hist.map(a=>'<div class="hist-row"><span class="badge '+(a.status==="approved"?"b-approved":"b-rejected")+'">'+esc(a.status)+'</span><span class="ink">'+esc(a.action)+' → '+esc(a.target)+'</span><span class="mono dim">'+esc(a.approval_id)+'</span><span class="mono dim" style="margin-left:auto">'+esc(a.decided_by||"-")+' · '+fmtTime(a.decided_at||"-")+'</span></div>').join(""):'<p class="dim">No decided approvals yet.</p>';
+  state.approvals.forEach(a=>seen.approvals.add(a.approval_id));
+  // war room approval mirror
+  const w=$("#warApproval"); w.innerHTML="";
+  if(pend.length){ w.appendChild(approvalCard(pend[0])); }
+  else w.innerHTML='<div class="panel"><h3>Approval</h3><p class="dim">No pending approval. <span class="serif-accent">All quiet in the war room.</span></p></div>';
+}
+
+/* ---------- remediation stepper ---------- */
+const STEP_LABELS={detect:"Detect",approval:"Request approval",revoke:"Revoke",reissue:"Reissue",deploy:"Deploy",verify:"Verify",notify:"Notify"};
+function stepperHTML(rem){
+  if(!rem) return '<p class="dim">No remediation in progress. <span class="serif-accent">Trigger the simulator to see the loop run.</span></p>';
+  return '<div class="stepper" role="list">'+rem.steps.map(s=>{
+    const st=s.status||"pending";
+    const inner=st==="done"?"✓":(st==="failed"?"✕":(st==="running"?"":"·"));
+    return '<div class="step '+st+'" role="listitem"><span class="ball">'+inner+'</span><div class="nm">'+esc(STEP_LABELS[s.name]||s.name)+'</div></div>';
+  }).join("")+'</div>';
+}
+function renderRemediation(){
+  const active=state.incidents.find(i=>i.status==="open")||state.incidents[0];
+  const rem=active?state.remediations.find(r=>r.incident_id===active.incident_id):null;
+  const mitre=active&&active.mitre?'<span class="mitre">MITRE ATT&amp;CK '+esc(active.mitre)+' · Valid Accounts: Domain Accounts</span>':"";
+  const detail=active?'<div class="mono dim" style="font-size:12px;margin-top:6px">'+esc(active.incident_id)+' · '+esc(active.type)+' · '+esc(active.target)+' · '+esc(active.status)+' · created '+fmtTime(active.created_at)+'</div>'+mitre:"";
+  $("#remedBox").innerHTML='<div class="panel">'+stepperHTML(rem)+detail+'</div>';
+  $("#warStepper").innerHTML=stepperHTML(rem);
+  $("#warIncident").innerHTML=detail;
+  $("#incIdLbl").textContent=active?active.incident_id+" · "+active.status:"no active incident";
+  $("#presStepper").innerHTML=stepperHTML(rem);
+}
+
+/* ---------- audit ---------- */
+function filteredAudit(){
+  let list=state.audit.slice();
+  if(auditAgent) list=list.filter(e=>e.agent===auditAgent);
+  if(auditEvent) list=list.filter(e=>e.event_type===auditEvent);
+  if(auditQuery){ const q=auditQuery.toLowerCase(); list=list.filter(e=>JSON.stringify(e).toLowerCase().includes(q)); }
+  return list.sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+}
+function renderAudit(){
+  $("#auditSkel").style.display="none";
+  const list=filteredAudit();
+  const tb=$("#auditBody"); tb.innerHTML="";
+  $("#auditEmpty").hidden=list.length>0;
+  list.forEach(e=>{
+    const tr=document.createElement("tr");
+    if(loaded&&!seen.audit.has(e.event_id)) tr.classList.add("flash");
+    const c1=document.createElement("td"); c1.className="mono dim"; c1.textContent=fmtTime(e.timestamp);
+    const c2=document.createElement("td"); c2.innerHTML='<span class="agent a-'+esc(e.agent)+'">'+esc(e.agent)+'</span>';
+    const c3=document.createElement("td"); c3.className="mono"; c3.textContent=dash(e.event_type);
+    const c4=document.createElement("td"); c4.textContent=dash(e.rationale);
+    const c5=document.createElement("td"); c5.className="mono"; c5.textContent=dash(e.outcome);
+    [c1,c2,c3,c4,c5].forEach(td=>tr.appendChild(td));
+    const exp=document.createElement("tr"); exp.style.display="none";
+    const td=document.createElement("td"); td.colSpan=5;
+    const pre=document.createElement("div"); pre.className="jsonbox"; pre.textContent=JSON.stringify(e.inputs||{},null,2);
+    td.appendChild(pre); exp.appendChild(td);
+    tr.addEventListener("click",()=>{ exp.style.display=exp.style.display==="none"?"table-row":"none"; });
+    tb.appendChild(tr); tb.appendChild(exp);
+  });
+  state.audit.forEach(e=>seen.audit.add(e.event_id));
+  // war feed
+  const feed=$("#warFeed"); feed.innerHTML="";
+  state.audit.slice(0,12).forEach(e=>{
+    const d=document.createElement("div"); d.className="feed-item"+(loaded&&!seen.audit.has(e.event_id)?" flash":"");
+    d.innerHTML='<div class="t">'+esc(fmtTime(e.timestamp))+' · '+esc(e.event_id)+'</div><div><span class="agent a-'+esc(e.agent)+'">'+esc(e.agent)+'</span> <span class="ink">'+esc(e.event_type)+'</span> — '+esc(e.rationale||"")+'</div><div class="dim mono" style="font-size:11px">outcome: '+esc(e.outcome||"-")+'</div>';
+    feed.appendChild(d);
+  });
+}
+
+/* ---------- drawer ---------- */
+function openDrawer(html){
+  $("#drawerBody").innerHTML=html; $("#drawer").classList.add("on"); $("#scrim").classList.add("on");
+  $("#drawer").setAttribute("aria-hidden","false"); $("#drawerX").focus();
+}
+function closeDrawer(){ $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); $("#drawer").setAttribute("aria-hidden","true"); }
+function openCert(id){
+  const c=state.certificates.find(x=>x.cert_id===id); if(!c) return;
+  const d=daysLeft(c);
+  openDrawer('<div class="eyebrow">Certificate</div><h3>'+esc(c.subject.common_name||"-")+'</h3><div class="mono dim">'+esc(c.cert_id)+'</div>'+
+    '<dl class="kv"><dt>Issuer</dt><dd>'+esc(c.issuer.common_name||"-")+'</dd><dt>Valid from</dt><dd>'+esc(fmtDate(c.not_before))+'</dd><dt>Valid to</dt><dd>'+esc(fmtDate(c.not_after))+'</dd><dt>Days left</dt><dd>'+d+'</dd><dt>SANs</dt><dd>'+esc((c.san.dns_names||[]).join(", ")||"-")+'</dd><dt>Key</dt><dd>'+esc((c.public_key.type||"-")+" "+(c.public_key.size_bits||"-")+" bits")+'</dd><dt>Signature</dt><dd>'+esc(c.signature_algorithm.name||"-")+' ('+esc(c.signature_algorithm.hash||"-")+')</dd><dt>Self-signed</dt><dd>'+(c.is_self_signed?"yes":"no")+'</dd><dt>Source</dt><dd>'+esc(sourceText(c.source))+'</dd><dt>Deployment</dt><dd>'+esc(c.deployment?((c.deployment.target_name||"-")+" · "+(c.deployment.service||"-")+" · "+(c.deployment.owner||"-")+" · "+(c.deployment.criticality||"-")):"unknown")+'</dd></dl>');
+}
+function openFinding(id){
+  const f=state.findings.find(x=>x.finding_id===id); if(!f) return;
+  const ev=Object.entries(f.evidence||{}).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(typeof v==="object"?JSON.stringify(v):v)+'</dd>').join("")||'<dt>Evidence</dt><dd>-</dd>';
+  const expl=f.explanation?'<div class="explain"><div class="lbl">AI explanation (based on the evidence above)</div><p>'+esc(f.explanation)+'</p><span class="serif-accent">Grounded in the evidence — nothing invented.</span></div>':'<div class="explain"><div class="lbl">AI explanation (based on the evidence above)</div><p class="dim">Explanation not generated yet.</p></div>';
+  openDrawer('<div class="eyebrow">Finding</div><h3>'+esc(f.title)+'</h3><div class="mono dim">'+esc(f.finding_id)+' · '+esc(f.check_id)+'</div>'+
+    '<div style="margin:12px 0"><span class="badge b-'+esc(f.severity)+'">'+esc(f.severity)+'</span> <span class="badge '+(f.status==="open"?"b-open":"b-resolved")+'">'+esc(f.status)+'</span></div>'+
+    '<dl class="kv"><dt>Subject</dt><dd>'+esc(f.subject)+'</dd><dt>Cert</dt><dd>'+esc(f.cert_id)+'</dd><dt>Source</dt><dd>'+esc(f.source)+'</dd></dl>'+
+    '<h4 style="color:var(--ink);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-top:14px">Evidence</h4><dl class="kv">'+ev+'</dl>'+expl);
+}
+
+/* ---------- refresh / polling ---------- */
+async function refresh(){
+  try{
+    const [certs,finds,health,hist,apprs,incs,rems,audit]=await Promise.all([
+      api.getCertificates(),api.getFindings(),api.getHealthLatest(),api.getHealthHistory(),
+      api.getApprovals(),api.getIncidents(),api.getRemediations(),api.getAuditEvents()
+    ]);
+    state.certificates=certs; state.findings=finds; state.health=health; state.history=hist;
+    state.approvals=apprs; state.incidents=incs; state.remediations=rems; state.audit=audit;
+    setLive(true);
+    const now=new Date().toTimeString().slice(0,8);
+    $("#lastUpd").textContent=now; $("#footUpd").textContent="last updated "+now;
+    renderGauge(); renderCounts(); renderRisks(); renderLock(); renderAlert();
+    renderInventory(); renderFindings(); renderApprovals(); renderRemediation(); renderAudit();
+    loaded=true;
+  }catch(err){
+    setLive(false);
+    if(!loaded) toast("Could not load data. Showing empty state — will retry.","err");
+    else toast("Connection lost — showing last known data.","err");
+  }
+}
+
+/* ---------- mode switching ---------- */
+function setMode(m){
+  $$(".modeswitch button").forEach(b=>{ const on=b.dataset.mode===m; b.classList.toggle("on",on); b.setAttribute("aria-selected",on?"true":"false"); });
+  $$(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+m));
+  window.scrollTo({top:0,behavior:"smooth"});
+  // re-trigger reveals in newly shown view
+  requestAnimationFrame(()=>observeReveals());
+}
+
+/* ---------- scroll effects ---------- */
+function onScroll(){
+  const h=document.documentElement;
+  const p=h.scrollTop/Math.max(1,(h.scrollHeight-h.clientHeight));
+  $("#progress").style.width=(p*100)+"%";
+  $("#hdr").classList.toggle("shrunk",h.scrollTop>40);
+  // subtle parallax on background layers
+  $(".glowA").style.transform="translateY("+(h.scrollTop*0.08)+"px)";
+  $(".glowB").style.transform="translateY("+(-h.scrollTop*0.06)+"px)";
+  $(".hexgrid").style.transform="translateY("+(h.scrollTop*0.03)+"px)";
+}
+let revealObs=null;
+function observeReveals(){
+  if(revealObs) revealObs.disconnect();
+  revealObs=new IntersectionObserver((es)=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); revealObs.unobserve(e.target); } }),{threshold:.12});
+  $$(".view.on .reveal:not(.in)").forEach(el=>revealObs.observe(el));
+}
+
+/* ---------- network background ---------- */
+function initNet(){
+  const cv=$("#netCanvas"), ctx=cv.getContext("2d");
+  let W,H,nodes=[];
+  function resize(){ W=cv.width=innerWidth; H=cv.height=innerHeight;
+    nodes=Array.from({length:Math.min(46,Math.floor(W/30))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}));
+  }
+  resize(); addEventListener("resize",resize);
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    nodes.forEach(n=>{ n.x+=n.vx; n.y+=n.vy; if(n.x<0||n.x>W)n.vx*=-1; if(n.y<0||n.y>H)n.vy*=-1; });
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i],b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
+      if(d<170*170){ ctx.strokeStyle="rgba(24,200,224,"+(0.14*(1-d/28900))+")"; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    }
+    nodes.forEach(n=>{ ctx.fillStyle="rgba(185,245,228,.5)"; ctx.beginPath(); ctx.arc(n.x,n.y,1.6,0,7); ctx.fill(); });
+    if(!reduced) requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* ---------- wiring ---------- */
+function init(){
+  $("#srcLbl").textContent=CONFIG.MODE==="api"?"API":"Sample";
+  $("#footSrc").textContent=CONFIG.MODE==="api"?("API · "+CONFIG.API_BASE):"Sample data (offline demo)";
+  $$(".modeswitch button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+  $$("nav.mainnav a").forEach(a=>a.addEventListener("click",(e)=>{
+    e.preventDefault();
+    $$("nav.mainnav a").forEach(x=>x.classList.remove("on")); a.classList.add("on");
+    const t=a.dataset.nav;
+    if(t==="overview") setMode("command");
+    else { setMode("analyst"); setTimeout(()=>{ const el=document.getElementById("sec-"+t); if(el) el.scrollIntoView({behavior:"smooth"}); },60); }
+  }));
+  $("#alertBtn").addEventListener("click",()=>setMode("incident"));
+  // inventory
+  $("#invSearch").addEventListener("input",(e)=>{ invQuery=e.target.value; renderInventory(); });
+  $$("[data-invfilter]").forEach(b=>b.addEventListener("click",()=>{
+    const on=b.classList.contains("on");
+    $$("[data-invfilter]").forEach(x=>x.classList.remove("on"));
+    invFilter=on?null:b.dataset.invfilter; if(!on) b.classList.add("on");
+    renderInventory();
+  }));
+  $$("thead th[data-sort]").forEach(th=>th.addEventListener("click",()=>{
+    const k=th.dataset.sort;
+    if(invSort.key===k) invSort.dir*=-1; else invSort={key:k,dir:1};
+    renderInventory();
+  }));
+  // findings
+  $("#sevFilter").addEventListener("change",(e)=>{ findSev=e.target.value; renderFindings(); });
+  $("#checkFilter").addEventListener("change",(e)=>{ findCheck=e.target.value; renderFindings(); });
+  $("#findSearch").addEventListener("input",(e)=>{ findQuery=e.target.value; renderFindings(); });
+  // audit
+  $("#agentFilter").addEventListener("change",(e)=>{ auditAgent=e.target.value; renderAudit(); });
+  $("#eventFilter").addEventListener("change",(e)=>{ auditEvent=e.target.value; renderAudit(); });
+  $("#auditSearch").addEventListener("input",(e)=>{ auditQuery=e.target.value; renderAudit(); });
+  $("#dlJson").addEventListener("click",()=>{
+    const rows=filteredAudit();
+    const blob=new Blob([JSON.stringify(rows,null,2)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="argus-audit.json"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast("Downloaded "+rows.length+" audit events.","ok");
+  });
+  // drawer
+  $("#drawerX").addEventListener("click",closeDrawer);
+  $("#scrim").addEventListener("click",closeDrawer);
+  document.addEventListener("keydown",(e)=>{ if(e.key==="Escape"){ closeDrawer(); const d=$("#confirmDlg"); if(d.open) d.close(); } });
+  // simulate dialog
+  const dlg=$("#confirmDlg");
+  $("#simBtn").addEventListener("click",()=>{ if(typeof dlg.showModal==="function") dlg.showModal(); else dlg.setAttribute("open",""); });
+  $("#dlgCancel").addEventListener("click",()=>dlg.close());
+  $("#dlgOk").addEventListener("click",async()=>{
+    dlg.close();
+    try{ await api.createIncident("payments"); toast("Incident created for payments — watch the war room.","ok"); setMode("incident"); refresh(); }
+    catch(e){ toast("Could not create incident.","err"); }
+  });
+  addEventListener("scroll",onScroll,{passive:true}); onScroll();
+  initNet(); observeReveals();
+  refresh();
+  setInterval(refresh, CONFIG.POLL_SECONDS*1000);
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>

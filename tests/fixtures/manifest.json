@@ -1,0 +1,314 @@
+[
+  {
+    "file": "estate/public/healthy.pem",
+    "served_on": "healthy",
+    "expected_facts": {
+      "subject_cn": "healthy.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": []
+  },
+  {
+    "file": "estate/public/expired1.pem",
+    "served_on": "expired1",
+    "expected_facts": {
+      "subject_cn": "expired1.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2026-10-12T15:08:29Z"
+    },
+    "expected_findings": [
+      "EXPIRED_CERT"
+    ]
+  },
+  {
+    "file": "estate/public/expiring5.pem",
+    "served_on": "expiring5",
+    "expected_facts": {
+      "subject_cn": "expiring5.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2026-11-16T15:08:29Z"
+    },
+    "expected_findings": [
+      "EXPIRING_SOON"
+    ]
+  },
+  {
+    "file": "estate/public/weakkey.pem",
+    "served_on": "weakkey",
+    "expected_facts": {
+      "subject_cn": "weakkey.argus.local",
+      "key_bits": 1024,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": [
+      "WEAK_RSA_KEY"
+    ]
+  },
+  {
+    "file": "estate/public/sha1.pem",
+    "served_on": "sha1",
+    "expected_facts": {
+      "subject_cn": "sha1.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha1",
+      "not_after": "2027-11-11T15:08:29Z"
+    },
+    "expected_findings": [
+      "SHA1_SIGNATURE"
+    ]
+  },
+  {
+    "file": "estate/public/selfsigned.pem",
+    "served_on": "selfsigned",
+    "expected_facts": {
+      "subject_cn": "selfsigned.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-11-11T15:08:29Z"
+    },
+    "expected_findings": [
+      "SELF_SIGNED_UNEXPECTED"
+    ]
+  },
+  {
+    "file": "estate/public/mismatch.pem",
+    "served_on": "mismatch",
+    "expected_facts": {
+      "subject_cn": "mismatch.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": [
+      "HOSTNAME_MISMATCH"
+    ]
+  },
+  {
+    "file": "estate/public/payments.pem",
+    "served_on": "payments",
+    "expected_facts": {
+      "subject_cn": "payments.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": []
+  },
+  {
+    "file": "estate/public/orders.pem",
+    "served_on": "orders",
+    "expected_facts": {
+      "subject_cn": "orders.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": []
+  },
+  {
+    "file": "estate/public/inventory.pem",
+    "served_on": "inventory",
+    "expected_facts": {
+      "subject_cn": "inventory.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": []
+  },
+  {
+    "file": "estate/public/auth.pem",
+    "served_on": "auth",
+    "expected_facts": {
+      "subject_cn": "auth.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": []
+  },
+  {
+    "file": "estate/public/blog.pem",
+    "served_on": "blog",
+    "expected_facts": {
+      "subject_cn": "blog.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": []
+  },
+  {
+    "file": "estate/public/reports.pem",
+    "served_on": "reports",
+    "expected_facts": {
+      "subject_cn": "reports.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": []
+  },
+  {
+    "file": "estate/public/search.pem",
+    "served_on": "search",
+    "expected_facts": {
+      "subject_cn": "search.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": []
+  },
+  {
+    "file": "estate/public/expired2.pem",
+    "served_on": "expired2",
+    "expected_facts": {
+      "subject_cn": "expired2.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2026-11-06T15:08:29Z"
+    },
+    "expected_findings": [
+      "EXPIRED_CERT"
+    ]
+  },
+  {
+    "file": "estate/public/expiring25.pem",
+    "served_on": "expiring25",
+    "expected_facts": {
+      "subject_cn": "expiring25.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2026-12-06T15:08:29Z"
+    },
+    "expected_findings": [
+      "EXPIRING_SOON"
+    ]
+  },
+  {
+    "file": "estate/public/expiring12.pem",
+    "served_on": "expiring12",
+    "expected_facts": {
+      "subject_cn": "expiring12.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2026-11-23T15:08:29Z"
+    },
+    "expected_findings": [
+      "EXPIRING_SOON"
+    ]
+  },
+  {
+    "file": "estate/public/longvalidity.pem",
+    "served_on": "longvalidity",
+    "expected_facts": {
+      "subject_cn": "longvalidity.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2028-03-25T15:08:29Z"
+    },
+    "expected_findings": [
+      "LONG_VALIDITY"
+    ]
+  },
+  {
+    "file": "estate/public/wildcard.pem",
+    "served_on": "wildcard-blog",
+    "expected_facts": {
+      "subject_cn": "*.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": [
+      "WILDCARD_MISUSE"
+    ],
+    "also_served_on": [
+      "wildcard-search"
+    ]
+  },
+  {
+    "file": "estate/public/nochain.pem",
+    "served_on": "nochain",
+    "expected_facts": {
+      "subject_cn": "nochain.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": [
+      "CHAIN_INCOMPLETE"
+    ]
+  },
+  {
+    "file": "estate/public/wrongorder.pem",
+    "served_on": "wrongorder",
+    "expected_facts": {
+      "subject_cn": "wrongorder.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": [
+      "CHAIN_MISORDERED"
+    ]
+  },
+  {
+    "file": "estate/public/rogue.pem",
+    "served_on": "rogue",
+    "expected_facts": {
+      "subject_cn": "rogue.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2027-05-30T15:08:29Z"
+    },
+    "expected_findings": [
+      "UNTRUSTED_ISSUER"
+    ]
+  },
+  {
+    "file": "estate/public/expiring25b.pem",
+    "served_on": "expiring25b",
+    "expected_facts": {
+      "subject_cn": "expiring25b.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2026-12-06T15:08:29Z"
+    },
+    "expected_findings": [
+      "EXPIRING_SOON"
+    ]
+  },
+  {
+    "file": "estate/public/expiring12b.pem",
+    "served_on": "expiring12b",
+    "expected_facts": {
+      "subject_cn": "expiring12b.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2026-11-23T15:08:29Z"
+    },
+    "expected_findings": [
+      "EXPIRING_SOON"
+    ]
+  },
+  {
+    "file": "estate/public/expiring5b.pem",
+    "served_on": "expiring5b",
+    "expected_facts": {
+      "subject_cn": "expiring5b.argus.local",
+      "key_bits": 2048,
+      "signature_hash": "sha256",
+      "not_after": "2026-11-16T15:08:29Z"
+    },
+    "expected_findings": [
+      "EXPIRING_SOON"
+    ]
+  }
+]
