@@ -14,6 +14,8 @@ from agents.responder.responder import (
     action_mode, mode_banner, outcome_text,
 )
 
+from agents.common.backend import enable as backend_enable, post_event, post_findings, resolve_finding
+
 COMPROMISE_CHECK = "KEY_COMPROMISE_REPORTED"
 
 
@@ -105,6 +107,7 @@ def build_graph(audit):
         audit.add("analyst", "analysis_completed", {"certificates": len(certs)},
                   "Deterministic checks and health score",
                   f"{len(findings)} findings, score {health['score']}")
+        post_findings(findings, health)
         return {"findings": findings, "finding_count": len(findings),
                 "score": health["score"]}
 
@@ -181,6 +184,14 @@ def build_graph(audit):
         health = health_score(findings, len(certs))
         audit.add("analyst", "verification_rescan", {"target": name},
                   "Re-scan after remediation", f"score {health['score']}")
+        extra = []
+        if cleared:
+            old = compromise_finding(state["certificates"], target, state["reason"], before)
+            extra = [dict(old, status="resolved")]
+        post_findings(findings + extra, health)
+        for item in extra:
+            if item.get("finding_id"):
+                resolve_finding(item["finding_id"])
         return {"score_after": health["score"], "cleared": cleared, "findings": findings}
 
     g = StateGraph(State)
@@ -203,6 +214,8 @@ def build_graph(audit):
 if __name__ == "__main__":
     target = sys.argv[1] if len(sys.argv) > 1 else "payments"
     audit = AuditLog()
+    backend_enable()
+    audit.sink = post_event
     graph = build_graph(audit)
     config = {"configurable": {"thread_id": "demo-1"}}
     try:

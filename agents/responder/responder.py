@@ -29,6 +29,7 @@ def _hash(event):
 class AuditLog:
     def __init__(self):
         self.events = []
+        self.sink = None
 
     def add(self, agent, event, inputs, rationale, outcome):
         prev = self.events[-1]["hash"] if self.events else GENESIS
@@ -44,6 +45,11 @@ class AuditLog:
         e["hash"] = _hash(e)
         self.events.append(e)
         print(f"  [audit {len(self.events):02d}] {agent}: {event} -> {outcome}")
+        if self.sink:
+            try:
+                self.sink(e)
+            except Exception:
+                pass
         return e
 
     def verify(self):

@@ -596,7 +596,9 @@ footer .serif-accent{font-size:13px}
    MODE "sample" = built-in demo data (offline).
    MODE "api"    = real backend at API_BASE (needs server).
    ============================================================ */
-const CONFIG = { MODE:"sample", API_BASE:"http://127.0.0.1:8000", API_KEY:"demo-key-change-me", POLL_SECONDS:4 };
+const ARGUS_Q = new URLSearchParams(location.search);
+const CONFIG = { MODE:(ARGUS_Q.get("mode")==="api"?"api":"sample"), API_BASE:"http://127.0.0.1:8000", API_KEY:(localStorage.getItem("argus_key")||""), POLL_SECONDS:4 };
+if(CONFIG.MODE==="api" && !CONFIG.API_KEY){ const k=prompt("Enter the ARGUS API key"); if(k){ CONFIG.API_KEY=k.trim(); localStorage.setItem("argus_key",CONFIG.API_KEY); } }
 
 /* ============================================================
    js/demo.js — sample data (mirrors sample/*.json).
@@ -663,14 +665,16 @@ let demoTimers = [];
 
 function normaliseCertificate(c){ return {cert_id:c.cert_id||"-",subject:c.subject||{},issuer:c.issuer||{},not_before:c.not_before||"-",not_after:c.not_after||"-",san:c.san||{dns_names:[]},public_key:c.public_key||{},signature_algorithm:c.signature_algorithm||{},is_self_signed:!!c.is_self_signed,source:c.source||{},deployment:c.deployment||null}; }
 function normaliseFinding(f){ return {finding_id:f.finding_id||"-",check_id:f.check_id||"-",severity:f.severity||"info",cert_id:f.cert_id||"-",subject:f.subject||"-",source:f.source||"-",title:f.title||"-",evidence:f.evidence||{},status:f.status||"open",explanation:f.explanation||""}; }
-function normaliseHealth(h){ return {score:(h&&h.score!=null)?h.score:0,computed_at:(h&&h.computed_at)||"-",breakdown:(h&&h.breakdown)||{critical:0,high:0,medium:0,low:0}}; }
+function normaliseHealth(h){ return {score:(h&&h.score!=null)?h.score:0,computed_at:(h&&h.computed_at)||"-",breakdown:(h&&(h.breakdown||h.findings_by_severity))||{critical:0,high:0,medium:0,low:0}}; }
 function normaliseHistoryPoint(p){ return {score:p.score!=null?p.score:0,computed_at:p.computed_at||"-"}; }
 function normaliseApproval(a){ return {approval_id:a.approval_id||"-",status:a.status||"pending",incident_id:a.incident_id||"-",target:a.target||"-",action:a.action||"-",evidence:a.evidence||{},reasoning:a.reasoning||"",requested_at:a.requested_at||"-",decided_by:a.decided_by||"",decided_at:a.decided_at||""}; }
 function normaliseIncident(i){ return {incident_id:i.incident_id||"-",type:i.type||"-",target:i.target||"-",status:i.status||"open",created_at:i.created_at||"-",mitre:i.mitre||null}; }
 function normaliseRemediation(r){ return {remediation_id:r.remediation_id||"-",incident_id:r.incident_id||"-",steps:Array.isArray(r.steps)?r.steps:[]}; }
-function normaliseAuditEvent(e){ return {event_id:e.event_id||"-",timestamp:e.timestamp||"-",agent:e.agent||"system",event_type:e.event_type||"observation",inputs:e.inputs||{},rationale:e.rationale||"",outcome:e.outcome||"-"}; }
+function normaliseAuditEvent(e){ return {event_id:e.event_id||"-",timestamp:e.timestamp||"-",agent:e.agent||e.actor||"system",event_type:e.event_type||e.action||"observation",inputs:e.inputs||{},rationale:e.rationale||"",outcome:e.outcome||"-"}; }
 
-async function apiFetch(path, opts){
+function unwrapEnvelope(j){ if(j && !Array.isArray(j) && typeof j==="object" && "count" in j){ for(const k in j){ if(Array.isArray(j[k])) return j[k]; } } return j; }
+async function apiFetch(path, opts){ return unwrapEnvelope(await apiFetchRaw(path, opts)); }
+async function apiFetchRaw(path, opts){
   const res = await fetch(CONFIG.API_BASE + path, Object.assign({headers:{"X-API-Key":CONFIG.API_KEY,"Content-Type":"application/json"}}, opts||{}));
   if(!res.ok) throw new Error("HTTP "+res.status);
   return res.json();
