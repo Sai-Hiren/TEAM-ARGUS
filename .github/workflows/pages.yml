@@ -1,7 +1,10 @@
 name: Publish dashboard
 
 # Serves dashboard/index.html as a live, interactive page.
-# Sample mode is the default, so it works with no backend running.
+#
+# Setup (once): repo Settings -> Pages -> Source = "GitHub Actions".
+# If Pages has not been enabled yet, the deploy step is skipped with a message
+# instead of failing the whole workflow.
 
 on:
   push:
@@ -18,7 +21,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.probe.outputs.enabled }}
+    steps:
+      - name: Is Pages enabled?
+        id: probe
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Pages is enabled - deploying."
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Pages is not enabled. Skipping deploy. Turn it on in Settings -> Pages -> Source: GitHub Actions."
+          fi
+
   deploy:
+    needs: check
+    if: needs.check.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
