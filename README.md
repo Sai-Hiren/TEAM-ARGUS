@@ -1,1 +1,204 @@
-# TEAM-ARGUS
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="ARGUS — certificate risk and response: deterministic TLS estate auditing" />
+</p>
+
+<p align="center">
+  <a href="https://sai-hiren.github.io/TEAM-ARGUS/"><img src="https://img.shields.io/badge/▶_LIVE_DASHBOARD-open-18c8e0?style=for-the-badge&labelColor=051014" alt="Live dashboard" /></a>
+  <img src="https://img.shields.io/badge/tests-68_passed-4ade80?style=for-the-badge&labelColor=051014" alt="68 tests passing" />
+  <img src="https://img.shields.io/badge/policy_checks-11-18c8e0?style=for-the-badge&labelColor=051014" alt="11 policy checks" />
+  <img src="https://img.shields.io/badge/model-none-b9f5e4?style=for-the-badge&labelColor=051014" alt="No model" />
+</p>
+
+---
+
+An auditor for a fleet of TLS certificates. It reads a set of certificate files and
+served endpoints, runs **11 deterministic policy checks**, scores the estate 0–100,
+and — only after a human approves — runs the response playbook:
+**revoke → issue → deploy → reload → verify → notify**.
+
+Every finding is traceable to one function in one file. There is no model, no API key,
+and no network call in the analysis path.
+
+```console
+$ python -m agents.report
+Scanning sandbox/estate ............. 25 certificates
+Running 11 policy checks ................ 17 findings
+Scoring .................................... 59 / 100
+
+  CRITICAL  EXPIRED_CERT           expired1.argus.local
+  CRITICAL  EXPIRED_CERT           expired2.argus.local
+  CRITICAL  EXPIRED_CERT           expiring12.argus.local
+  CRITICAL  EXPIRED_CERT           expiring12b.argus.local
+  CRITICAL  EXPIRED_CERT           expiring5.argus.local
+  CRITICAL  EXPIRED_CERT           expiring5b.argus.local
+  HIGH      EXPIRING_SOON          expiring25.argus.local
+  HIGH      EXPIRING_SOON          expiring25b.argus.local
+  HIGH      HOSTNAME_MISMATCH      mismatch.argus.local
+  HIGH      CHAIN_INCOMPLETE       nochain.argus.local
+  ... 7 more
+
+  6 critical · 7 high · 3 medium · 1 low
+
+  wrote findings.json
+```
+
+> Numbers above are from a real run against the bundled sandbox estate — 25
+> certificates, **17 of 17 planted faults detected, 0 false alarms**. All 11 checks
+> fire against the manifest ground truth.
+
+## Try it in 30 seconds
+
+No clone, no install — the dashboard is a single self-contained HTML file and ships
+with sample data:
+
+**→ [sai-hiren.github.io/TEAM-ARGUS](https://sai-hiren.github.io/TEAM-ARGUS/)**
+
+## Try it for real
+
+```bash
+git clone https://github.com/Sai-Hiren/TEAM-ARGUS
+cd TEAM-ARGUS
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pytest -q                                           # 68 passed
+```
+
+Analyse the bundled estate (no servers needed):
+
+```bash
+python -m agents.analyst.runner          # reads scan_output.json, writes findings.json
+```
+
+Scan the live sandbox estate and score it end to end:
+
+```bash
+python -c "from agents.scanner.estate_scan import scan_estate; print(len(scan_estate()['certificates']))"
+```
+
+## The eleven checks
+
+Each one is a pure function `(cert, now) -> finding | None` in
+[`agents/analyst/checks.py`](agents/analyst/checks.py). Pure means testable, and
+testable means the verdict is reproducible.
+
+| Check | Severity | What it catches |
+|---|---|---|
+| `EXPIRED_CERT` | critical | `not_after` is in the past |
+| `EXPIRING_SOON` | high / medium / low | Expires within 30 days; severity scales with days left |
+| `WEAK_RSA_KEY` | high | RSA shorter than 2048 bits |
+| `SHA1_SIGNATURE` | high | Signed with a SHA-1 digest |
+| `SELF_SIGNED_UNEXPECTED` | medium | Self-signed cert where one is not expected |
+| `WILDCARD_MISUSE` | medium | `*.` covers services that should not share a key |
+| `HOSTNAME_MISMATCH` | high | SAN does not cover the hostname actually served |
+| `UNTRUSTED_ISSUER` | high | Issuer not in the trusted set |
+| `CHAIN_INCOMPLETE` | info | Intermediate not served |
+| `CHAIN_MISORDERED` | info | Chain served out of order |
+| `LONG_VALIDITY` | low | Validity longer than the 398-day policy limit |
+
+## How the health score works
+
+```
+score = 100 × (1 − penalty / max_penalty)          clamped to 0–100
+
+penalty      = Σ per finding:  critical 10 · high 5 · medium 2 · low 1
+max_penalty  = number of certificates × 10
+```
+
+Deterministic, explainable, and fixing one certificate visibly moves the number.
+See [`docs/health-score.md`](docs/health-score.md) for worked examples.
+
+## Architecture
+
+```
+              ┌──────────┐   certificates    ┌──────────┐   findings    ┌───────────┐
+  TLS hosts ─▶│  scanner │ ────────────────▶ │ analyst  │ ────────────▶ │ responder │
+  PEM files   └──────────┘   (PEM + chain)   └──────────┘  + health     └───────────┘
+                                                   │                         │
+                                                   │                         ▼
+                                            ┌──────▼──────┐        ┌─────────────────┐
+                                            │  dashboard  │        │ human approval  │
+                                            │ (sample/api)│        │  gate  → actions│
+                                            └─────────────┘        └─────────────────┘
+```
+
+- **scanner** — parses certificates, builds and validates chains, fingerprints each cert
+- **analyst** — applies the 11 policy checks, computes the score
+- **responder** — builds a plan, requires explicit `y`, executes against the sandbox
+- **orchestrator** — LangGraph state machine wiring the three together with an interrupt
+- **dashboard** — single-file UI; `?mode=api` talks to a backend, default is sample data
+
+## The response playbook
+
+Actions never run without approval. The gate is an `interrupt()` in the graph that
+prints the plan and waits for a keystroke:
+
+```
+APPROVAL REQUIRED
+  service    payments.argus.local
+  severity   critical
+  reason     private key reported compromised
+  plan       revoke → issue → deploy → reload → verify → notify
+Approve? (y/n):
+```
+
+Every action is allowlisted in [`sandbox/actions/`](sandbox/actions/), and the whole
+estate runs in Docker on localhost. **This project never scans a network it does not own.**
+
+## Audit log
+
+Each step is appended as `timestamp · agent · event · rationale · outcome`, chained
+by hash so a modified or deleted line is detectable by `verify()`.
+
+> **Known limitation —** truncating the *last* event is not detected, because no
+> later hash disagrees with it. Fixing it needs the latest hash stored outside the
+> log. Tracked as `BUG-005` and covered by an `xfail` in
+> [`tests/test_audit_chain.py`](tests/test_audit_chain.py).
+
+## Honest limits
+
+- **Sandbox only.** Own CA, own hosts, Docker on loopback. It is not a production scanner.
+- **Chain faults are best seen on files.** The live TLS scan reads the leaf; full-chain
+  checks run against the PEM chain files in `sandbox/estate/`.
+- **`EXPIRING_SOON` is time-dependent.** The bundled sandbox certs were generated with
+  fixed `not_after` dates, so as of **2026-12** four of them have slid past expiry and
+  report `EXPIRED_CERT` (critical) instead. Detection totals stay 17/17; only the
+  severity mix shifts. Regenerate fixtures with
+  `python sandbox/scripts/build_estate.py` to restore the original shape.
+- **One target is fully remediable.** `payments` is wired end to end; others fail
+  safely at deploy. See [`tests/BUG_REPORTS.md`](tests/BUG_REPORTS.md) — this is
+  QA history kept in the open on purpose.
+- **`ARGUS_ACTION_MODE` defaults to `mock`.** In mock mode actions are simulated and
+  the banner says so in capitals. Set `sandbox` for real runs.
+
+## Repo layout
+
+```
+agents/
+  scanner/     cert parsing, chain building, estate + TLS scanning
+  analyst/     the 11 checks, scoring
+  responder/   plan building, approval, sandbox action execution
+  common/      allowlist, optional backend client
+orchestrator/  LangGraph state machine
+dashboard/     single-file HTML UI (works offline)
+sandbox/       Docker estate, 25 synthetic certs, 10 nginx servers, action scripts
+tests/         68 tests + manifest ground truth
+docs/          demo script, score derivation
+```
+
+## Requirements
+
+Python 3.11+. `requirements.txt` is a full `pip freeze`. Docker is needed only for
+the live sandbox estate; the analysis path and the test suite run without it.
+
+> **Windows note —** if Application Control blocks the compiled `xxhash` module,
+> `langgraph` will fail to import. See `BUG-008` in the bug reports for the
+> pure-Python workaround.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+<sub>Built as a hackathon project. The sandbox, the 25 certificates, and every host
+name in this repo are synthetic. No real infrastructure is scanned or modified.</sub>
