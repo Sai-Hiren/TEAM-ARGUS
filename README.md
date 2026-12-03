@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://sai-hiren.github.io/TEAM-ARGUS/"><img src="https://img.shields.io/badge/▶_LIVE_DASHBOARD-open-18c8e0?style=for-the-badge&labelColor=051014" alt="Live dashboard" /></a>
-  <img src="https://img.shields.io/badge/tests-79_passed-4ade80?style=for-the-badge&labelColor=051014" alt="79 tests passing" />
+  <img src="https://img.shields.io/badge/tests-82_passed-4ade80?style=for-the-badge&labelColor=051014" alt="82 tests passing" />
   <img src="https://img.shields.io/badge/policy_checks-11-18c8e0?style=for-the-badge&labelColor=051014" alt="11 policy checks" />
   <img src="https://img.shields.io/badge/model-none-b9f5e4?style=for-the-badge&labelColor=051014" alt="No model" />
 </p>
@@ -23,21 +23,21 @@ and no network call in the analysis path.
 $ python -m agents.report
 Scanning sandbox/estate ............. 25 certificates
 Running 11 policy checks ................ 17 findings
-Scoring .................................... 59 / 100
+Scoring .................................... 73 / 100
 
   CRITICAL  EXPIRED_CERT           expired1.argus.local
   CRITICAL  EXPIRED_CERT           expired2.argus.local
-  CRITICAL  EXPIRED_CERT           expiring12.argus.local
-  CRITICAL  EXPIRED_CERT           expiring12b.argus.local
-  CRITICAL  EXPIRED_CERT           expiring5.argus.local
-  CRITICAL  EXPIRED_CERT           expiring5b.argus.local
-  HIGH      EXPIRING_SOON          expiring25.argus.local
-  HIGH      EXPIRING_SOON          expiring25b.argus.local
+  HIGH      EXPIRING_SOON          expiring5.argus.local
+  HIGH      EXPIRING_SOON          expiring5b.argus.local
   HIGH      HOSTNAME_MISMATCH      mismatch.argus.local
   HIGH      CHAIN_INCOMPLETE       nochain.argus.local
+  HIGH      UNTRUSTED_ISSUER       rogue.argus.local
+  HIGH      SHA1_SIGNATURE         sha1.argus.local
+  HIGH      WEAK_RSA_KEY           weakkey.argus.local
+  MEDIUM    WILDCARD_MISUSE        *.argus.local
   ... 7 more
 
-  6 critical · 7 high · 3 medium · 1 low
+  2 critical · 7 high · 5 medium · 3 low
 
   wrote findings.json
 ```
@@ -60,7 +60,7 @@ git clone https://github.com/Sai-Hiren/TEAM-ARGUS
 cd TEAM-ARGUS
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                                           # 79 passed
+pytest -q                                           # 82 passed
 ```
 
 Analyse the bundled estate (no servers needed):
@@ -180,14 +180,16 @@ by hash so a modified or deleted line is detectable by `verify()`.
 - **Sandbox only.** Own CA, own hosts, Docker on loopback. It is not a production scanner.
 - **Chain faults are best seen on files.** The live TLS scan reads the leaf; full-chain
   checks run against the PEM chain files in `sandbox/estate/`.
-- **`EXPIRING_SOON` is time-dependent.** The bundled sandbox certs were generated with
-  fixed `not_after` dates, so as of **2026-12** four of them have slid past expiry and
-  report `EXPIRED_CERT` (critical) instead. Detection totals stay 17/17; only the
-  severity mix shifts. Regenerate fixtures with
-  `python sandbox/scripts/build_estate.py` to restore the original shape.
+- **The sandbox has an expiry clock.** All fixtures are generated relative to the
+  time you run `build_estate.py`, so a fresh clone always matches the numbers above.
+  A long-lived checkout drifts: certificates meant to expire in 5–12 days eventually
+  pass, and `EXPIRING_SOON` becomes `EXPIRED_CERT`. Detection totals stay 17/17;
+  only the severity mix moves. Run `python sandbox/scripts/build_estate.py` to reset
+  it — `tests/test_estate_matches_manifest.py` fails loudly if the estate and the
+  manifest disagree.
 - **One target is fully remediable.** `payments` is wired end to end; others fail
-  safely at deploy. See [`tests/BUG_REPORTS.md`](tests/BUG_REPORTS.md) — this is
-  QA history kept in the open on purpose.
+  safely at deploy. See [`tests/BUG_REPORTS.md`](tests/BUG_REPORTS.md) — QA history
+  kept in the open on purpose, with ownership and current status.
 - **`ARGUS_ACTION_MODE` defaults to `mock`.** In mock mode actions are simulated and
   the banner says so in capitals. Set `sandbox` for real runs.
 
@@ -203,7 +205,7 @@ orchestrator/  LangGraph state machine
 backend/       FastAPI + SQLite API for ?mode=api
 dashboard/     single-file HTML UI (works offline)
 sandbox/       Docker estate, 25 synthetic certs, 10 nginx servers, action scripts
-tests/         79 tests + manifest ground truth
+tests/         82 tests + manifest ground truth
 docs/          demo script, score derivation
 ```
 

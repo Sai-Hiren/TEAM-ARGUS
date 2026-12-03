@@ -17,10 +17,18 @@ max_penalty = number of certificates x 10
 
 The score is clamped between 0 and 100 and rounded to a whole number.
 
-Example (25 certificates, 17 findings):
+Example (25 certificates, 17 findings), the shipped sandbox estate:
   2 critical (20) + 7 high (35) + 5 medium (10) + 3 low (3) = 68
   score = 100 x (1 - 68/250) = 73
-  After fixing the 2 expired certificates: penalty 41, score = 84
 
-Why this way: it is deterministic, explainable, and fixing one certificate visibly raises the score.
-The LLM never calculates or changes the score. Code does.
+After renewing the 2 expired certificates (both critical, so 20 points go):
+  penalty 48, score = 100 x (1 - 48/250) = 81
+
+Why this way: it is deterministic, explainable, and fixing one certificate
+visibly raises the score. No model calculates or changes the score — plain code
+does, which is why the numbers above can be asserted in a test.
+
+Regenerate and re-check at any time:
+
+    python -m agents.report
+    pytest tests/test_estate_matches_manifest.py -q

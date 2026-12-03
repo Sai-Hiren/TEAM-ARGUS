@@ -113,7 +113,7 @@
       "name": "mismatch",
       "host": "127.0.0.1",
       "port": 8450,
-      "expected_hostname": "mismatch.argus.local",
+      "expected_hostname": "hr-portal.argus.local",
       "expected_issuer": "ARGUS Demo Intermediate CA",
       "service": "hr-portal",
       "owner": "hr-portal-team@argus.local",

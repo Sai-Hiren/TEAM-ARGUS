@@ -326,6 +326,11 @@ TARGET_PLAN = [
     ("wildcard-search", 8447, "wildcard",   "search",     "search-service", "low",      "full"),
     ("expired1",        8448, "expired1",   "expired1",   "old-intranet",   "low",      "full"),
     ("sha1",            8449, "sha1",       "sha1",       "billing-legacy", "medium",   "full"),
+    # Port 8450. The certificate's SAN is oops.argus.local but it is served for
+    # hr-portal, so HOSTNAME_MISMATCH must fire. Kept here so a rebuild always
+    # regenerates this target — before this, only add_mismatch_target.py knew
+    # about it and a rebuild silently dropped it.
+    ("mismatch",        8450, "mismatch",   "hr-portal",  "hr-portal",      "low",      "full"),
 ]
 
 
