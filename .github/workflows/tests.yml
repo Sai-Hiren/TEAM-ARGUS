@@ -34,3 +34,16 @@ jobs:
 
       - name: Run the estate report
         run: python -m agents.report
+
+      - name: Boot the API and probe it
+        run: |
+          ARGUS_API_KEY=ci uvicorn backend.main:app --port 8000 &
+          for i in $(seq 1 20); do
+            if curl -sf localhost:8000/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          echo "health: $(curl -sf localhost:8000/api/health)"
+          echo "keyless findings must be 401:"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/findings)" = "401"
+          echo "seeded: $(curl -sf -X POST -H 'X-API-Key: ci' localhost:8000/api/seed)"
+          echo "chain:  $(curl -sf -H 'X-API-Key: ci' localhost:8000/api/audit-events/verify)"

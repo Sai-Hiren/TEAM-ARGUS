@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://sai-hiren.github.io/TEAM-ARGUS/"><img src="https://img.shields.io/badge/▶_LIVE_DASHBOARD-open-18c8e0?style=for-the-badge&labelColor=051014" alt="Live dashboard" /></a>
-  <img src="https://img.shields.io/badge/tests-68_passed-4ade80?style=for-the-badge&labelColor=051014" alt="68 tests passing" />
+  <img src="https://img.shields.io/badge/tests-79_passed-4ade80?style=for-the-badge&labelColor=051014" alt="79 tests passing" />
   <img src="https://img.shields.io/badge/policy_checks-11-18c8e0?style=for-the-badge&labelColor=051014" alt="11 policy checks" />
   <img src="https://img.shields.io/badge/model-none-b9f5e4?style=for-the-badge&labelColor=051014" alt="No model" />
 </p>
@@ -60,7 +60,7 @@ git clone https://github.com/Sai-Hiren/TEAM-ARGUS
 cd TEAM-ARGUS
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                                           # 68 passed
+pytest -q                                           # 79 passed
 ```
 
 Analyse the bundled estate (no servers needed):
@@ -127,6 +127,27 @@ See [`docs/health-score.md`](docs/health-score.md) for worked examples.
 - **orchestrator** — LangGraph state machine wiring the three together with an interrupt
 - **dashboard** — single-file UI; `?mode=api` talks to a backend, default is sample data
 
+## The API (optional)
+
+The dashboard ships with sample data and works offline. To drive it with real
+scan results, run the bundled backend:
+
+```bash
+pip install -r requirements.txt
+uvicorn backend.main:app --reload --port 8000
+
+# in another shell: load the sandbox estate into it
+export ARGUS_API_KEY=$(cat backend/.api_key)
+curl -X POST -H "X-API-Key: $ARGUS_API_KEY" localhost:8000/api/seed
+```
+
+Then open `dashboard/index.html?mode=api`. FastAPI + SQLite, 18 endpoints, no
+server to install. See [`backend/README.md`](backend/README.md).
+
+The audit log it stores is hash-chained, and
+`GET /api/audit-events/verify` re-walks it — editing a row directly in SQLite
+comes back as `{"valid": false, "broken_at": 1}`.
+
 ## The response playbook
 
 Actions never run without approval. The gate is an `interrupt()` in the graph that
@@ -179,9 +200,10 @@ agents/
   responder/   plan building, approval, sandbox action execution
   common/      allowlist, optional backend client
 orchestrator/  LangGraph state machine
+backend/       FastAPI + SQLite API for ?mode=api
 dashboard/     single-file HTML UI (works offline)
 sandbox/       Docker estate, 25 synthetic certs, 10 nginx servers, action scripts
-tests/         68 tests + manifest ground truth
+tests/         79 tests + manifest ground truth
 docs/          demo script, score derivation
 ```
 
