@@ -1,9 +1,9 @@
 # ARGUS demo script (about 5 minutes)
 
 ## Before judges arrive (demo laptop)
-1. python sandbox\scripts\reset_demo.py   (payments back to the compromised cert)
-2. python sandbox\scripts\start_servers.py   (10 servers, ports 8441-8450)
-3. Backend: start uvicorn on port 8000 (commands to be confirmed with Loki)
+1. python sandbox/scripts/reset_demo.py   (payments back to the compromised cert)
+2. python sandbox/scripts/start_servers.py   (10 servers, ports 8441-8450)
+3. Backend: uvicorn backend.main:app --port 8000   (then POST /api/seed once)
 4. Dashboard: cd dashboard, then python -m http.server 5500
 5. set ARGUS_ACTION_MODE=sandbox   (CHECK the banner says SANDBOX, not MOCK)
 
@@ -21,7 +21,7 @@
 ## If something fails
 - Dashboard or backend down: run the agents in the terminal and show audit_log.json.
 - LangGraph will not start: python -m agents.responder.responder payments
-- Last resort: python sandbox\scripts\incident_payments.py (Raj's reference run)
+- Last resort: python sandbox\scripts\incident_payments.py (the reference run)
 
 ## Honest limits (say these first)
 - Sandbox only, our own CA. Never scans real networks.
