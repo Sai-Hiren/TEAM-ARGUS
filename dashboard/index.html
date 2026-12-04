@@ -659,7 +659,7 @@ const SAMPLE = {
     {finding_id:"00b61588b2b9:EXPIRING_SOON",check_id:"EXPIRING_SOON",severity:"high",cert_id:"00b61588b2b93e9c98a5f3c4bd595d04ddecedd006655ded1d721eed2e029cf9",subject:"expiring5b.argus.local",source:{"type":"file","path":"estate/public/expiring5b.pem"},title:"Certificate expires in 4 days",evidence:{"not_after":"2026-12-10T19:04:47Z","days_left":4},status:"open",explanation:"This certificate expires soon. Start the renewal now so there is time to deploy and verify before it lapses."}
   ],
   health:{score:73,computed_at:iso(-36e5),breakdown:{critical: 2, high: 7, medium: 5, low: 3}},
-  health_history:[{score:52,computed_at:iso(-28800000.0)},{score:55,computed_at:iso(-25200000.0)},{score:58,computed_at:iso(-21600000.0)},{score:61,computed_at:iso(-18000000.0)},{score:64,computed_at:iso(-14400000.0)},{score:67,computed_at:iso(-10800000.0)},{score:70,computed_at:iso(-7200000.0)},{score:73,computed_at:iso(-3600000.0)}],
+  health_history:[{score:16,computed_at:iso(-72000000.0)},{score:19,computed_at:iso(-68400000.0)},{score:22,computed_at:iso(-64800000.0)},{score:25,computed_at:iso(-61200000.0)},{score:28,computed_at:iso(-57600000.0)},{score:31,computed_at:iso(-54000000.0)},{score:34,computed_at:iso(-50400000.0)},{score:37,computed_at:iso(-46800000.0)},{score:40,computed_at:iso(-43200000.0)},{score:43,computed_at:iso(-39600000.0)},{score:46,computed_at:iso(-36000000.0)},{score:49,computed_at:iso(-32400000.0)},{score:52,computed_at:iso(-28800000.0)},{score:55,computed_at:iso(-25200000.0)},{score:58,computed_at:iso(-21600000.0)},{score:61,computed_at:iso(-18000000.0)},{score:64,computed_at:iso(-14400000.0)},{score:67,computed_at:iso(-10800000.0)},{score:70,computed_at:iso(-7200000.0)},{score:73,computed_at:iso(-3600000.0)}],
   approvals:[],
   incidents:[],
   remediations:[],
@@ -670,7 +670,9 @@ const SAMPLE = {
   ]
 };
 /* fix history last point to match current score */
-SAMPLE.health_history[19].score = SAMPLE.health.score;
+if (SAMPLE.health_history.length) {
+  SAMPLE.health_history[SAMPLE.health_history.length - 1].score = SAMPLE.health.score;
+}
 
 /* ============================================================
    js/api.js — the ONLY place that calls fetch().
