@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://sai-hiren.github.io/TEAM-ARGUS/"><img src="https://img.shields.io/badge/▶_LIVE_DASHBOARD-open-18c8e0?style=for-the-badge&labelColor=051014" alt="Live dashboard" /></a>
-  <img src="https://img.shields.io/badge/tests-82_passed-4ade80?style=for-the-badge&labelColor=051014" alt="82 tests passing" />
+  <img src="https://img.shields.io/badge/tests-85_passed-4ade80?style=for-the-badge&labelColor=051014" alt="85 tests passing" />
   <img src="https://img.shields.io/badge/policy_checks-11-18c8e0?style=for-the-badge&labelColor=051014" alt="11 policy checks" />
   <img src="https://img.shields.io/badge/model-none-b9f5e4?style=for-the-badge&labelColor=051014" alt="No model" />
 </p>
@@ -60,7 +60,7 @@ git clone https://github.com/Sai-Hiren/TEAM-ARGUS
 cd TEAM-ARGUS
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                                           # 82 passed
+pytest -q                                           # 85 passed
 ```
 
 Analyse the bundled estate (no servers needed):
@@ -205,7 +205,7 @@ orchestrator/  LangGraph state machine
 backend/       FastAPI + SQLite API for ?mode=api
 dashboard/     single-file HTML UI (works offline)
 sandbox/       Docker estate, 25 synthetic certs, 10 nginx servers, action scripts
-tests/         82 tests + manifest ground truth
+tests/         85 tests + manifest ground truth
 docs/          demo script, score derivation
 ```
 
