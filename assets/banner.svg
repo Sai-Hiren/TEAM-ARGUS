@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="ARGUS — certificate risk and response, a deterministic TLS estate auditor">
+  <title>ARGUS — Certificate Risk &amp; Response</title>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#051014"/>
+      <stop offset="55%" stop-color="#08181d"/>
+      <stop offset="100%" stop-color="#040c0f"/>
+    </linearGradient>
+
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#18c8e0"/>
+      <stop offset="60%" stop-color="#b9f5e4"/>
+      <stop offset="100%" stop-color="#0e7c86"/>
+    </linearGradient>
+
+    <linearGradient id="fadeText" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#eafcff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#eafcff" stop-opacity="0.82"/>
+    </linearGradient>
+
+    <linearGradient id="sweepGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#18c8e0" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#18c8e0" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#b9f5e4" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#18c8e0" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#18c8e0" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#18c8e0" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#18c8e0" stroke-width="0.5" opacity="0.10"/>
+    </pattern>
+
+    <clipPath id="frame">
+      <rect x="0" y="0" width="1200" height="320" rx="0"/>
+    </clipPath>
+
+    <mask id="shieldMask">
+      <path d="M110 84 L172 108 L172 164 C172 204 110 236 110 236 C110 236 48 204 48 164 L48 108 Z" fill="#fff"/>
+    </mask>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <!-- background -->
+    <rect width="1200" height="320" fill="url(#bg)"/>
+    <rect width="1200" height="320" fill="url(#grid)"/>
+    <ellipse cx="120" cy="170" rx="260" ry="220" fill="url(#glow)"/>
+
+    <!-- animated scan sweep -->
+    <g opacity="0.9">
+      <rect x="-140" y="0" width="120" height="320" fill="url(#sweepGrad)" opacity="0.28">
+        <animate attributeName="x" from="-140" to="1340" dur="6.5s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <!-- top hairline -->
+    <rect x="0" y="0" width="1200" height="1.5" fill="url(#cyan)" opacity="0.55">
+      <animate attributeName="opacity" values="0.2;0.75;0.2" dur="5s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- ============ SHIELD MARK ============ -->
+    <g transform="translate(0,0)">
+      <!-- rotating dashed ring -->
+      <circle cx="110" cy="160" r="96" fill="none" stroke="#18c8e0" stroke-width="1"
+              stroke-dasharray="3 9" opacity="0.45">
+        <animateTransform attributeName="transform" type="rotate" from="0 110 160" to="360 110 160"
+                          dur="26s" repeatCount="indefinite"/>
+      </circle>
+      <!-- counter-rotating arc -->
+      <circle cx="110" cy="160" r="86" fill="none" stroke="#b9f5e4" stroke-width="1.6"
+              stroke-dasharray="52 488" stroke-linecap="round" opacity="0.75">
+        <animateTransform attributeName="transform" type="rotate" from="360 110 160" to="0 110 160"
+                          dur="9s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- shield body -->
+      <path d="M110 84 L172 108 L172 164 C172 204 110 236 110 236 C110 236 48 204 48 164 L48 108 Z"
+            fill="#0b2129" stroke="url(#cyan)" stroke-width="2"/>
+
+      <!-- shield inner ticks -->
+      <g mask="url(#shieldMask)" opacity="0.5">
+        <g stroke="#18c8e0" stroke-width="1">
+          <line x1="48" y1="132" x2="172" y2="132" stroke-dasharray="2 6"/>
+          <line x1="48" y1="152" x2="172" y2="152" stroke-dasharray="2 6"/>
+          <line x1="48" y1="172" x2="172" y2="172" stroke-dasharray="2 6"/>
+          <line x1="48" y1="192" x2="172" y2="192" stroke-dasharray="2 6"/>
+        </g>
+        <!-- vertical scanning line inside shield -->
+        <rect x="48" y="84" width="124" height="2.5" fill="#b9f5e4" opacity="0.85">
+          <animate attributeName="y" values="90;230;90" dur="4.2s" repeatCount="indefinite"/>
+        </rect>
+      </g>
+
+      <!-- padlock -->
+      <g transform="translate(110,166)">
+        <path d="M-11 -6 v-9 a11 11 0 0 1 22 0 v9" fill="none" stroke="#b9f5e4" stroke-width="3"
+              stroke-linecap="round"/>
+        <rect x="-16" y="-6" width="32" height="26" rx="6" fill="#18c8e0"/>
+        <circle cx="0" cy="5" r="3.4" fill="#04191d"/>
+        <rect x="-1.5" y="7" width="3" height="8" rx="1.5" fill="#04191d"/>
+        <animate attributeName="opacity" values="1;0.72;1" dur="3.4s" repeatCount="indefinite"/>
+      </g>
+    </g>
+
+    <!-- ============ WORDMARK ============ -->
+    <g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">
+      <text x="252" y="146" font-size="76" font-weight="700" letter-spacing="14"
+            fill="url(#fadeText)">ARGUS</text>
+
+      <!-- caret -->
+      <rect x="634" y="96" width="4" height="52" fill="#18c8e0">
+        <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.45;0.5;0.95;1"
+                 dur="1.6s" repeatCount="indefinite"/>
+      </rect>
+
+      <!-- subtitle -->
+      <text x="254" y="182" font-size="17.5" letter-spacing="4.2" fill="#8fd9e4" opacity="0.95">
+        CERTIFICATE RISK &amp; RESPONSE
+      </text>
+
+      <!-- tagline -->
+      <text x="254" y="216" font-size="14" letter-spacing="0.6" fill="#6f9aa3" opacity="0.9">
+        Deterministic TLS estate auditing — every verdict traceable to one rule.
+      </text>
+
+      <!-- status chips -->
+      <g transform="translate(254,238)" font-size="11" letter-spacing="1.9">
+        <g>
+          <rect x="0" y="0" width="126" height="26" rx="13" fill="#0e2b32" stroke="#18c8e0"
+                stroke-opacity="0.5"/>
+          <circle cx="17" cy="13" r="4" fill="#4ade80">
+            <animate attributeName="opacity" values="1;0.25;1" dur="2s" repeatCount="indefinite"/>
+          </circle>
+          <text x="30" y="17.5" fill="#b9f5e4">NO MODEL</text>
+        </g>
+        <g transform="translate(138,0)">
+          <rect x="0" y="0" width="126" height="26" rx="13" fill="#0e2b32" stroke="#18c8e0"
+                stroke-opacity="0.5"/>
+          <circle cx="17" cy="13" r="4" fill="#4ade80">
+            <animate attributeName="opacity" values="1;0.25;1" dur="2s" begin="0.35s"
+                     repeatCount="indefinite"/>
+          </circle>
+          <text x="30" y="17.5" fill="#b9f5e4">NO KEYS</text>
+        </g>
+        <g transform="translate(276,0)">
+          <rect x="0" y="0" width="150" height="26" rx="13" fill="#0e2b32" stroke="#18c8e0"
+                stroke-opacity="0.5"/>
+          <circle cx="17" cy="13" r="4" fill="#4ade80">
+            <animate attributeName="opacity" values="1;0.25;1" dur="2s" begin="0.7s"
+                     repeatCount="indefinite"/>
+          </circle>
+          <text x="30" y="17.5" fill="#b9f5e4">68 TESTS</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- ============ RIGHT-SIDE TELEMETRY ============ -->
+    <g transform="translate(880,58)" opacity="0.95">
+      <text x="0" y="0" font-family="ui-monospace, Menlo, monospace" font-size="10.5"
+            letter-spacing="2.4" fill="#6f9aa3">POLICY CHECKS</text>
+
+      <!-- 5 of the 11 policy checks, each filling as it is evaluated -->
+      <g transform="translate(0,18)" font-family="ui-monospace, Menlo, monospace" font-size="9.5"
+         letter-spacing="1.1">
+        <g>
+          <text x="0" y="8" fill="#7fb6c0">EXPIRY</text>
+          <rect x="106" y="2" width="134" height="4" rx="2" fill="#123039"/>
+          <rect x="72" y="2" width="134" height="4" rx="2" fill="#18c8e0">
+            <animate attributeName="width" values="0;134" keyTimes="0;0.30;1" dur="5s"
+                     repeatCount="indefinite"/>
+          </rect>
+        </g>
+        <g transform="translate(0,22)">
+          <text x="0" y="8" fill="#7fb6c0">KEY SIZE</text>
+          <rect x="106" y="2" width="134" height="4" rx="2" fill="#123039"/>
+          <rect x="72" y="2" width="134" height="4" rx="2" fill="#18c8e0">
+            <animate attributeName="width" values="0;134" keyTimes="0;0.45;1" dur="5s"
+                     begin="0.3s" repeatCount="indefinite"/>
+          </rect>
+        </g>
+        <g transform="translate(0,44)">
+          <text x="0" y="8" fill="#7fb6c0">SIGNATURE</text>
+          <rect x="106" y="2" width="134" height="4" rx="2" fill="#123039"/>
+          <rect x="72" y="2" width="92" height="4" rx="2" fill="#b9f5e4">
+            <animate attributeName="width" values="0;92;92" keyTimes="0;0.40;1" dur="5s"
+                     begin="0.6s" repeatCount="indefinite"/>
+          </rect>
+        </g>
+        <g transform="translate(0,66)">
+          <text x="0" y="8" fill="#7fb6c0">CHAIN</text>
+          <rect x="106" y="2" width="134" height="4" rx="2" fill="#123039"/>
+          <rect x="72" y="2" width="122" height="4" rx="2" fill="#18c8e0">
+            <animate attributeName="width" values="0;122;122" keyTimes="0;0.38;1" dur="5s"
+                     begin="0.9s" repeatCount="indefinite"/>
+          </rect>
+        </g>
+        <g transform="translate(0,88)">
+          <text x="0" y="8" fill="#7fb6c0">HOSTNAME</text>
+          <rect x="106" y="2" width="134" height="4" rx="2" fill="#123039"/>
+          <rect x="72" y="2" width="134" height="4" rx="2" fill="#18c8e0">
+            <animate attributeName="width" values="0;134" keyTimes="0;0.42;1" dur="5s"
+                     begin="1.2s" repeatCount="indefinite"/>
+          </rect>
+        </g>
+      </g>
+
+      <!-- metric readout -->
+      <g transform="translate(0,138)" font-family="ui-monospace, Menlo, monospace">
+        <line x1="0" y1="0" x2="240" y2="0" stroke="#18c8e0" stroke-opacity="0.25"/>
+        <text x="0" y="20" font-size="10.5" letter-spacing="2.4" fill="#6f9aa3">HEALTH</text>
+        <text x="0" y="56" font-size="34" font-weight="700" fill="#b9f5e4" letter-spacing="1">
+          73<tspan font-size="16" fill="#6f9aa3">/100</tspan>
+        </text>
+        <g transform="translate(126,18)">
+          <text x="0" y="2" font-size="10.5" letter-spacing="2.4" fill="#6f9aa3">FINDINGS</text>
+          <text x="0" y="38" font-size="26" font-weight="700" fill="#8fd9e4">17</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- bottom hairline -->
+    <rect x="0" y="318.5" width="1200" height="1.5" fill="url(#cyan)" opacity="0.4"/>
+
+    <!-- corner brackets -->
+    <g stroke="#18c8e0" stroke-width="1.5" fill="none" opacity="0.55">
+      <path d="M14 34 V14 H34"/>
+      <path d="M1186 34 V14 H1166"/>
+      <path d="M14 286 V306 H34"/>
+      <path d="M1186 286 V306 H1166"/>
+    </g>
+  </g>
+</svg>
