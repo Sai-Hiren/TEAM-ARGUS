@@ -26,7 +26,10 @@ def post(path, payload):
     try:
         return requests.post(url, json=payload, headers=_headers(), timeout=10)
     except requests.exceptions.ConnectionError:
-        raise SystemExit(f"Cannot connect to {url}. Is Loki's backend running?")
+        raise SystemExit(
+            f"Cannot connect to {url}. Is the ARGUS API running?\n"
+            "  Start it with:  uvicorn backend.main:app --port 8000"
+        )
 
 
 def send_file(filename, api_path):

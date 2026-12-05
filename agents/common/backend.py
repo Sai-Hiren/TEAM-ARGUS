@@ -21,7 +21,7 @@ ACTORS = {
     "analyst": "risk_analyst",
     "responder": "responder_agent",
     "orchestrator": "orchestrator",
-    "human": "human:sai",
+    "human": "human:operator",
 }
 
 
