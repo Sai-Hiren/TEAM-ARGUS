@@ -6,7 +6,7 @@
       "subject_cn": "healthy.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": []
   },
@@ -17,7 +17,7 @@
       "subject_cn": "expired1.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2026-10-12T15:08:29Z"
+      "not_after": "2026-11-05T19:04:47Z"
     },
     "expected_findings": [
       "EXPIRED_CERT"
@@ -30,7 +30,7 @@
       "subject_cn": "expiring5.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2026-11-16T15:08:29Z"
+      "not_after": "2026-12-10T19:04:47Z"
     },
     "expected_findings": [
       "EXPIRING_SOON"
@@ -43,7 +43,7 @@
       "subject_cn": "weakkey.argus.local",
       "key_bits": 1024,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": [
       "WEAK_RSA_KEY"
@@ -56,7 +56,7 @@
       "subject_cn": "sha1.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha1",
-      "not_after": "2027-11-11T15:08:29Z"
+      "not_after": "2027-12-05T19:04:48Z"
     },
     "expected_findings": [
       "SHA1_SIGNATURE"
@@ -69,7 +69,7 @@
       "subject_cn": "selfsigned.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-11-11T15:08:29Z"
+      "not_after": "2027-12-05T19:04:47Z"
     },
     "expected_findings": [
       "SELF_SIGNED_UNEXPECTED"
@@ -82,7 +82,7 @@
       "subject_cn": "mismatch.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": [
       "HOSTNAME_MISMATCH"
@@ -95,7 +95,7 @@
       "subject_cn": "payments.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": []
   },
@@ -106,7 +106,7 @@
       "subject_cn": "orders.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": []
   },
@@ -117,7 +117,7 @@
       "subject_cn": "inventory.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": []
   },
@@ -128,7 +128,7 @@
       "subject_cn": "auth.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": []
   },
@@ -139,7 +139,7 @@
       "subject_cn": "blog.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": []
   },
@@ -150,7 +150,7 @@
       "subject_cn": "reports.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": []
   },
@@ -161,7 +161,7 @@
       "subject_cn": "search.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": []
   },
@@ -172,7 +172,7 @@
       "subject_cn": "expired2.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2026-11-06T15:08:29Z"
+      "not_after": "2026-11-30T19:04:47Z"
     },
     "expected_findings": [
       "EXPIRED_CERT"
@@ -185,7 +185,7 @@
       "subject_cn": "expiring25.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2026-12-06T15:08:29Z"
+      "not_after": "2026-12-30T19:04:47Z"
     },
     "expected_findings": [
       "EXPIRING_SOON"
@@ -198,7 +198,7 @@
       "subject_cn": "expiring12.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2026-11-23T15:08:29Z"
+      "not_after": "2026-12-17T19:04:47Z"
     },
     "expected_findings": [
       "EXPIRING_SOON"
@@ -211,7 +211,7 @@
       "subject_cn": "longvalidity.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2028-03-25T15:08:29Z"
+      "not_after": "2028-04-18T19:04:47Z"
     },
     "expected_findings": [
       "LONG_VALIDITY"
@@ -219,18 +219,15 @@
   },
   {
     "file": "estate/public/wildcard.pem",
-    "served_on": "wildcard-blog",
+    "served_on": "wildcard",
     "expected_facts": {
       "subject_cn": "*.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": [
       "WILDCARD_MISUSE"
-    ],
-    "also_served_on": [
-      "wildcard-search"
     ]
   },
   {
@@ -240,7 +237,7 @@
       "subject_cn": "nochain.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": [
       "CHAIN_INCOMPLETE"
@@ -253,7 +250,7 @@
       "subject_cn": "wrongorder.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": [
       "CHAIN_MISORDERED"
@@ -266,7 +263,7 @@
       "subject_cn": "rogue.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2027-05-30T15:08:29Z"
+      "not_after": "2027-06-23T19:04:47Z"
     },
     "expected_findings": [
       "UNTRUSTED_ISSUER"
@@ -279,7 +276,7 @@
       "subject_cn": "expiring25b.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2026-12-06T15:08:29Z"
+      "not_after": "2026-12-30T19:04:47Z"
     },
     "expected_findings": [
       "EXPIRING_SOON"
@@ -292,7 +289,7 @@
       "subject_cn": "expiring12b.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2026-11-23T15:08:29Z"
+      "not_after": "2026-12-17T19:04:47Z"
     },
     "expected_findings": [
       "EXPIRING_SOON"
@@ -305,7 +302,7 @@
       "subject_cn": "expiring5b.argus.local",
       "key_bits": 2048,
       "signature_hash": "sha256",
-      "not_after": "2026-11-16T15:08:29Z"
+      "not_after": "2026-12-10T19:04:47Z"
     },
     "expected_findings": [
       "EXPIRING_SOON"
