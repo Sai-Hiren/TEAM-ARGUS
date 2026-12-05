@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  Local preview of PROFILE_README.md, rendered the way GitHub renders it.
+
+    python -m http.server 8000
+    open http://localhost:8000/.github/preview.html
+
+  This file lives in .github/ so it never shows up as a repo "About" link.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>profile preview</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-dark.css" />
+  <style>
+    :root { color-scheme: dark; }
+    body { background: #0d1117; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .frame { max-width: 920px; margin: 28px auto 60px; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
+    .bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; color: #8b949e; background: #161b22;
+      border-bottom: 1px solid #30363d;
+      font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #30363d; }
+    .dot.on { background: #3fb950; }
+    .markdown-body { padding: 26px 34px 60px; }
+    .err { color: #f85149; font: 13px ui-monospace, monospace; padding: 26px; line-height: 1.7; }
+    .err code { background: #21262d; padding: 2px 6px; border-radius: 4px; }
+    .note {
+      max-width: 920px; margin: 18px auto 0; padding: 10px 14px;
+      border: 1px solid #30363d; border-left: 3px solid #18c8e0; border-radius: 6px;
+      background: #0d1117; color: #8b949e;
+      font: 12px ui-monospace, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="note">
+    Preview only — not published. Serve this folder first:
+    <code>python -m http.server 8000</code> then open
+    <code>http://localhost:8000/.github/preview.html</code>
+  </div>
+
+  <div class="frame">
+    <div class="bar"><span class="dot on"></span> Sai-Hiren / README.md</div>
+    <article id="out" class="markdown-body">loading…</article>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script>
+    const target = new URLSearchParams(location.search).get("src") || "PROFILE_README.md";
+    const bust = Date.now();
+
+    fetch(target + "?" + bust)
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then(md => {
+        const out = document.getElementById("out");
+        out.innerHTML = window.marked ? marked.parse(md) : "<pre></pre>";
+        if (!window.marked) out.firstChild.textContent = md;
+
+        // GitHub serves relative images from the repo root; do the same and
+        // bypass the browser cache so regenerated SVGs show up on reload.
+        out.querySelectorAll("img").forEach(img => {
+          const src = img.getAttribute("src");
+          if (src && !/^https?:|^data:/.test(src)) {
+            img.src = "../" + src.split("?")[0] + "?" + bust;
+          }
+        });
+        out.querySelectorAll("a").forEach(a => { a.target = "_blank"; a.rel = "noreferrer"; });
+      })
+      .catch(err => {
+        document.getElementById("out").innerHTML =
+          '<div class="err">Could not load <code>' + target + '</code> (' + err.message + ').<br><br>' +
+          'Serve the repo root, not this folder:<br>' +
+          '<code>python -m http.server 8000</code><br>' +
+          'then open <code>http://localhost:8000/.github/preview.html</code></div>';
+      });
+  </script>
+</body>
+</html>
