@@ -1,0 +1,23 @@
+#!/bin/sh
+# Rejects commit messages that credit an automated agent as co-author.
+#
+# Enable once per clone:
+#     git config core.hooksPath .githooks
+#
+# This keeps the public history attributed to humans only.
+
+msg_file="$1"
+
+if grep -qiE '^co-authored-by:.*(arena[- ]agent|copilot|claude|chatgpt|openai|cursor)' "$msg_file"; then
+    echo ""
+    echo "Commit blocked: the message credits an automated tool as co-author."
+    echo ""
+    echo "Remove any line like:"
+    echo "    Co-authored-by: arena-agent <...>"
+    echo ""
+    echo "in $msg_file"
+    echo ""
+    exit 1
+fi
+
+exit 0
