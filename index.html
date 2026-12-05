@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  Root entry point for GitHub Pages.
+
+  The dashboard is a single self-contained file at dashboard/index.html. This
+  page sends visitors there so the site URL works without the sub-path.
+  Nothing is duplicated — if you edit the dashboard, edit dashboard/index.html.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARGUS — certificate risk and response</title>
+  <meta http-equiv="refresh" content="0; url=dashboard/index.html" />
+  <link rel="canonical" href="dashboard/index.html" />
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #051014; color: #8fd9e4;
+      font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    a { color: #18c8e0; }
+    .box { text-align: center; line-height: 2; }
+    .bar { width: 190px; height: 2px; background: #123039; margin: 14px auto 0; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 40%; background: #18c8e0; animation: sweep 1.2s infinite ease-in-out; }
+    @keyframes sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div>Opening the ARGUS dashboard…</div>
+    <div class="bar"><i></i></div>
+    <div><a href="dashboard/index.html">Continue if nothing happens</a></div>
+  </div>
+  <script>location.replace("dashboard/index.html");</script>
+</body>
+</html>
