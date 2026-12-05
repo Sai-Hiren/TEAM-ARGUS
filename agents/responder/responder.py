@@ -75,7 +75,7 @@ def find_target(name, sandbox=SANDBOX):
 
 
 def action_mode():
-    # "mock" = pretend (default). "sandbox" = run Raj's real scripts.
+    # "mock" = pretend (default). "sandbox" = run the real sandbox action scripts.
     mode = os.environ.get("ARGUS_ACTION_MODE", "mock").strip().lower()
     if mode not in ("mock", "sandbox"):
         raise ValueError(f"ARGUS_ACTION_MODE must be mock or sandbox, not '{mode}'")
