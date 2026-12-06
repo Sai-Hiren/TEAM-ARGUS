@@ -226,3 +226,5 @@ MIT — see [LICENSE](LICENSE).
 
 <sub>Built as a hackathon project. The sandbox, the 25 certificates, and every host
 name in this repo are synthetic. No real infrastructure is scanned or modified.</sub>
+
+<!-- written by Sai and Raj, mostly at 2am -->
