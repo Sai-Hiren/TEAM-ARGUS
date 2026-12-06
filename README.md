@@ -203,7 +203,7 @@ backend/       FastAPI + SQLite API for ?mode=api
 dashboard/     single-file HTML UI (works offline)
 sandbox/       Docker estate, 25 synthetic certs, 10 nginx servers, action scripts
 tests/         85 tests + manifest ground truth
-docs/          demo script, score derivation
+docs/          score derivation
 ```
 
 ## Requirements
