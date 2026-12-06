@@ -11,13 +11,15 @@
 
 ---
 
-An auditor for a fleet of TLS certificates. It reads a set of certificate files and
-served endpoints, runs **11 deterministic policy checks**, scores the estate 0–100,
-and — only after a human approves — runs the response playbook:
+An auditor of certificates and control system for TLS certificates. It reads a set of certificate files and
+served endpoints, runs 11 deterministic policy checks, starts and scores the estate from 0 till 100,
+and, only after a human approves it runs the response playbook which is:
 **revoke → issue → deploy → reload → verify → notify**.
 
-Every finding is traceable to one function in one file. There is no model, no API key,
+Every finding is traceable to one fxn in the file. There is no model, no API key,
 and no network call in the analysis path.
+
+<!-- written by Sai, mostly at 2am -->
 
 ```console
 $ python -m agents.report
@@ -41,14 +43,15 @@ Scoring .................................... 73 / 100
 
   wrote findings.json
 ```
+Numbers above are from a real run against the bundled sandbox estate which was of 25
+certificates created by my fellow teammate. 17 of 17 planted faults detected, 0 false alarms.
+All the details of created certificates, and planted faults are visible in the inventory of the dashboard.
 
-> Numbers above are from a real run against the bundled sandbox estate — 25
-> certificates, **17 of 17 planted faults detected, 0 false alarms**. All 11 checks
-> fire against the manifest ground truth.
+<!-- writing readme is so time consuming ;-; -->
 
-## Try it in 30 seconds
+## Try accessing the dashboard in under 30 seconds
 
-No clone, no install — the dashboard is a single self-contained HTML file and ships
+No clone, no install, the dashboard is a single self contained HTML file and ships
 with sample data:
 
 **→ [sai-hiren.github.io/TEAM-ARGUS](https://sai-hiren.github.io/TEAM-ARGUS/)**
@@ -58,15 +61,15 @@ with sample data:
 ```bash
 git clone https://github.com/Sai-Hiren/TEAM-ARGUS
 cd TEAM-ARGUS
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate  
 pip install -r requirements.txt
-pytest -q                                           # 85 passed
+pytest -q                                          
 ```
 
 Analyse the bundled estate (no servers needed):
 
 ```bash
-python -m agents.analyst.runner          # reads scan_output.json, writes findings.json
+python -m agents.analyst.runner          # it reads scan_output.json, writes findings.json
 ```
 
 Scan the live sandbox estate and score it end to end:
@@ -75,11 +78,8 @@ Scan the live sandbox estate and score it end to end:
 python -c "from agents.scanner.estate_scan import scan_estate; print(len(scan_estate()['certificates']))"
 ```
 
-## The eleven checks
+## The eleven checks which are being performed according to the structure we planned
 
-Each one is a pure function `(cert, now) -> finding | None` in
-[`agents/analyst/checks.py`](agents/analyst/checks.py). Pure means testable, and
-testable means the verdict is reproducible.
 
 | Check | Severity | What it catches |
 |---|---|---|
@@ -95,7 +95,7 @@ testable means the verdict is reproducible.
 | `CHAIN_MISORDERED` | info | Chain served out of order |
 | `LONG_VALIDITY` | low | Validity longer than the 398-day policy limit |
 
-## How the health score works
+## How the health score works,(the formula)
 
 ```
 score = 100 × (1 − penalty / max_penalty)          clamped to 0–100
@@ -104,7 +104,7 @@ penalty      = Σ per finding:  critical 10 · high 5 · medium 2 · low 1
 max_penalty  = number of certificates × 10
 ```
 
-Deterministic, explainable, and fixing one certificate visibly moves the number.
+Fixing one certificate actually moves the number, like literally, as soon as you get human approval, the number improves.
 See [`docs/health-score.md`](docs/health-score.md) for worked examples.
 
 ## Architecture
@@ -121,15 +121,19 @@ See [`docs/health-score.md`](docs/health-score.md) for worked examples.
                                             └─────────────┘        └─────────────────┘
 ```
 
-- **scanner** — parses certificates, builds and validates chains, fingerprints each cert
-- **analyst** — applies the 11 policy checks, computes the score
-- **responder** — builds a plan, requires explicit `y`, executes against the sandbox
+THE 3 agents Created by ME(Sai Hiren, Techinical lead)
+- **scanner** — this parses certificates, builds and validates chains, fingerprints each cert
+- **analyst** — this applies the 11 policy checks, computes the score
+- **responder** — this builds a plan, requires explicit approval by human, executes against the sandbox(sandbox created by Rajkishore XD)
+What I did with these 3 agents:
 - **orchestrator** — LangGraph state machine wiring the three together with an interrupt
 - **dashboard** — single-file UI; `?mode=api` talks to a backend, default is sample data
 
-## The API (optional)
+<!-- this takes a lot of time istg-->
 
-The dashboard ships with sample data and works offline. To drive it with real
+## The API (tottaly optional)
+
+The dashboard ships with sample data and works offline. IF u wanna drive it with real
 scan results, run the bundled backend:
 
 ```bash
@@ -142,15 +146,15 @@ curl -X POST -H "X-API-Key: $ARGUS_API_KEY" localhost:8000/api/seed
 ```
 
 Then open `dashboard/index.html?mode=api`. FastAPI + SQLite, 18 endpoints, no
-server to install. See [`backend/README.md`](backend/README.md).
+server to install. Check [`backend/README.md`](backend/README.md).
 
 The audit log it stores is hash-chained, and
 `GET /api/audit-events/verify` re-walks it — editing a row directly in SQLite
 comes back as `{"valid": false, "broken_at": 1}`.
 
-## The response playbook
+## How we have orchestred the response
 
-Actions never run without approval. The gate is an `interrupt()` in the graph that
+Actions never run without human approval (one of the most imp things). The gate is an `interrupt()` in the graph that
 prints the plan and waits for a keystroke:
 
 ```
@@ -163,36 +167,29 @@ Approve? (y/n):
 ```
 
 Every action is allowlisted in [`sandbox/actions/`](sandbox/actions/), and the whole
-estate runs in Docker on localhost. **This project never scans a network it does not own.**
+estate runs in Docker on localhost. **Note to u: This project never scans a network it does not own.**
 
 ## Audit log
 
 Each step is appended as `timestamp · agent · event · rationale · outcome`, chained
 by hash so a modified or deleted line is detectable by `verify()`.
 
-> **Known limitation —** truncating the *last* event is not detected, because no
-> later hash disagrees with it. Fixing it needs the latest hash stored outside the
-> log. Tracked as `BUG-005` and covered by an `xfail` in
-> [`tests/test_audit_chain.py`](tests/test_audit_chain.py).
+## What doesn't work yet(still working on it)
 
-## Honest limits
-
-- **Sandbox only.** Own CA, own hosts, Docker on loopback. It is not a production scanner.
-- **Chain faults are best seen on files.** The live TLS scan reads the leaf; full-chain
+- **Sandbox only.** : Own CA, own hosts, Docker on loopback. It is not a production scanner "yet".
+- **Chain faults are best seen on files.** :T he live TLS scan reads the leaf; full-chain
   checks run against the PEM chain files in `sandbox/estate/`.
-- **The sandbox has an expiry clock.** All fixtures are generated relative to the
+- **The sandbox has an expiry clock.** :All fixtures are generated relative to the
   time you run `build_estate.py`, so a fresh clone always matches the numbers above.
   A long-lived checkout drifts: certificates meant to expire in 5–12 days eventually
-  pass, and `EXPIRING_SOON` becomes `EXPIRED_CERT`. Detection totals stay 17/17;
-  only the severity mix moves. Run `python sandbox/scripts/build_estate.py` to reset
-  it — `tests/test_estate_matches_manifest.py` fails loudly if the estate and the
-  manifest disagree.
-- **One target is fully remediable.** `payments` is wired end to end; others fail
-  safely at deploy. See [`tests/BUG_REPORTS.md`](tests/BUG_REPORTS.md) — QA history
+  pass, and EXPIRING_SOON becomes EXPIRED_CERT. Detection totals stay 17/17;
+  only the severity mix moves.
+- **One target is fully remediable.**: `payments` is wired end to end; others fail
+  safely at deploy. See [`tests/BUG_REPORTS.md`](tests/BUG_REPORTS.md) , QA history
   kept in the open on purpose, with ownership and current status.
-- **`ARGUS_ACTION_MODE` defaults to `mock`.** In mock mode actions are simulated and
+- **`ARGUS_ACTION_MODE`: defaults to `mock`.** In mock mode actions are simulated and
   the banner says so in capitals. Set `sandbox` for real runs.
-
+ <!-- ahhhh nearly done -->
 ## Repo layout
 
 ```
@@ -214,17 +211,15 @@ docs/          demo script, score derivation
 Python 3.11+. `requirements.txt` is a full `pip freeze`. Docker is needed only for
 the live sandbox estate; the analysis path and the test suite run without it.
 
-> **Windows note —** if Application Control blocks the compiled `xxhash` module,
-> `langgraph` will fail to import. See `BUG-008` in the bug reports for the
-> pure-Python workaround.
+**Windows note —** if Application Control blocks the compiled `xxhash` module, `langgraph` will fail to import. See `BUG-008` in the bug reports for the pure-Python workaround.
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
 
 ---
-
+also also
 <sub>Built as a hackathon project. The sandbox, the 25 certificates, and every host
 name in this repo are synthetic. No real infrastructure is scanned or modified.</sub>
 
-<!-- written by Sai and Raj, mostly at 2am -->
+<!-- finally done, so excited to deploy this -->
