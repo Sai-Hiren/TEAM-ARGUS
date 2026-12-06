@@ -153,7 +153,7 @@
             <animate attributeName="opacity" values="1;0.25;1" dur="2s" begin="0.7s"
                      repeatCount="indefinite"/>
           </circle>
-          <text x="30" y="17.5" fill="#b9f5e4">82 TESTS</text>
+          <text x="30" y="17.5" fill="#b9f5e4">85 TESTS</text>
         </g>
       </g>
     </g>
