@@ -111,7 +111,7 @@ def build() -> str:
     breakdown = health["findings_by_severity"]
 
     # a short rising history ending at the real score
-    steps = 8
+    steps = 20
     history = []
     for i in range(steps):
         value = round(score - (steps - 1 - i) * 3)
