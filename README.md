@@ -215,8 +215,13 @@ the live sandbox estate; the analysis path and the test suite run without it.
 
 ## License
 
-All rights reserved — see [LICENSE](LICENSE). The code is public to read and to
-evaluate, not to reuse, redistribute, or build on.
+**All rights reserved.** See [LICENSE](LICENSE) for the full terms.
+
+This repository is public so the project can be read, reviewed, and evaluated.
+It is not open source: the code may not be copied, modified, redistributed, or
+used in another project without written permission from the authors.
+
+Third-party packages listed in `requirements.txt` keep their own licences.
 
 ---
 also also
