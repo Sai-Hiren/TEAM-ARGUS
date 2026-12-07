@@ -215,7 +215,8 @@ the live sandbox estate; the analysis path and the test suite run without it.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+All rights reserved — see [LICENSE](LICENSE). The code is public to read and to
+evaluate, not to reuse, redistribute, or build on.
 
 ---
 also also
