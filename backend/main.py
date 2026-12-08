@@ -380,6 +380,7 @@ def update_finding(finding_id: str, body: StatusIn):
 @app.post("/api/certificates", dependencies=[Depends(require_key)])
 def post_certificates(body: CertificateIn):
     stamp = now_iso()
+    stored = 0
     with db() as conn:
         for c in body.certificates:
             cid = c.get("cert_id")
@@ -391,7 +392,8 @@ def post_certificates(body: CertificateIn):
                 " updated_at=excluded.updated_at",
                 (cid, json.dumps(c, default=str), stamp),
             )
-    return {"ok": True, "certificates": len(body.certificates)}
+            stored += 1
+        return {"ok": True, "certificates": stored}
 
 
 @app.get("/api/certificates", dependencies=[Depends(require_key)])
