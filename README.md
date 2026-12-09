@@ -190,6 +190,19 @@ by hash so a modified or deleted line is detectable by `verify()`.
 - **`ARGUS_ACTION_MODE`: defaults to `mock`.** In mock mode actions are simulated and
   the banner says so in capitals. Set `sandbox` for real runs.
  <!-- ahhhh nearly done -->
+
+ ## Certificates are synthetic
+
+Every certificate in this repository was generated here for testing, signed by a CA
+we created (`sample_certs/ca/demo_ca.pem`) under `.argus.local`. None is real and
+none will be trusted anywhere — that is deliberate, since the tool exists to find
+faults. Do not install them into a trust store or reuse the committed keys.
+
+The test estate runs locally with its own nginx server blocks in `sandbox/nginx/`,
+bound to loopback, and is torn down after each run. Nothing is reachable from
+outside the host.
+
+
 ## Repo layout
 
 ```
